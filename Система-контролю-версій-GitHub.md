@@ -433,3 +433,263 @@ $ cat hash.txt
 Існує два варіанти початку роботи з репозиторієм:
 - `git init` на локальному комп'ютері
 - через інтерфейс `GitHub` і це вже буде віддалений репозиторій, який можна буде клонувати на локальній комп'ютер
+1. Заходимо на [github](https://github.com/), вкладка `repositories` та створюємо новий репозиторій кнопкою `New`:  
+![New_repo](.img/new_repo.png)  
+2. Використаємо середовище розробки у Web, для чого натисніть в англійській розкладці на `.` на клавіатурі. Ця дія відкриє поточний репозиторій в інтегрованому середовищу розробки VSCode  
+![web_vscode](.img/web_vscode.png)  
+- або так, якщо попередньо виконані налаштування:  
+![web_vscode](.img/web_vscode2.png)  
+3. Налаштуємо Codespace, це середовище розробки, що розміщується в хмарі. Для чого натискаємо сполучення клавіш `Ctr+Shift+P` та обираємо `Create new Codespace`. Далі нам будуть доступні різні типи ВМ, оберемо найменш потужну:  
+![VM](.img/git_vm.png)   
+- після автоматичного налаштування віртуальної машини, ми маємо [майже все необхідне](https://github.com/devcontainers/images/tree/main/src/universal) для подальшої розробки:  
+![VM2](.img/git_vm2.png)
+
+### Практичне завдання
+1. Ініціалізація модуля GO над яким ми будемо працювати надалі:
+```bash
+$ go mod init github.com/vit-um/kbot
+go: creating new go.mod: module github.com/vit-um/kbot
+```
+2. Встановлюємо кодогенератор [cobra-cli](https://github.com/spf13/cobra)  
+```bash
+$ go install github.com/spf13/cobra-cli@latest
+```
+3. Згенеруємо файл нашої основної програми `main.go` та початковий код програми `root.go`  
+```bash
+$ cobra-cli init
+Your Cobra application is ready at
+/workspaces/kbot
+```
+4. Для прикладу згенеруємо код команди `version`  
+```bash
+$ cobra-cli add version
+version created at /workspaces/kbot
+``` 
+- ми отримали новий файл `version.go`  
+- Компілюємо та відразу запускаємо код командою `go run main.go version`
+- Команда повертає текстову строку з коду програми `version called` 
+
+5. Додамо команду, що буде містити основний код програми в файлі `kbot.go`:  
+```bash
+$ cobra-cli add kbot
+kbot created at /workspaces/kbot
+```
+
+6. Змінимо код `version.go` додавши в нього вивід змінної замість тексту:  
+```go
+var appVersion="Version"
+
+	Run: func(cmd *cobra.Command, args []string) {
+		fmt.Println(appVersion)
+	},
+
+```
+7. Компілюємо програму з опцією `-ldflag` - це лінкер, що динамічно збирає всі компоненти програми перед білдом з опціями, що задані прямо з командного рядка:  
+ - "-X=" опція присвоєння значення змінним в модулі  
+```bash
+$ go build -ldflags "-X="github.com/vit-um/kbot/cmd.appVersion=v1.0.0
+$ ./kbot
+$ ./kbot version
+v1.0.0
+```
+8. Пушимо наш код у віддалений репозитарій  
+
+### Запитання в тесті до яких довелось шукати відповідь   
+1. У чому різниця між репозиторієм GitHub і GitHub gist?  
+Основна різниця полягає в тому, що GitHub - це повноцінна платформа розробки з можливістю управління проектами та співпраці над великими кодовими базами, тоді як GitHub Gist - це легка служба для обміну короткими фрагментами коду або тексту.  
+2. У чому різниця між "watch" та "star" на GitHub?  
+"Star" використовується для вираження зацікавленості, а "Watch" - для слідкування за активністю та отримання сповіщень про події в репозиторії.  
+3. Що таке правило branch protection на GitHub?  
+Правило захисту гілок (Branch Protection) на GitHub - це механізм, який надає можливість обмежити та контролювати доступ до конкретних гілок у вашому репозиторії. Це корисний інструмент для забезпечення безпеки та стабільності кодової бази, а також для введення вимог щодо код-рев'ю та автоматизації тестування.  
+Основні функції правил захисту гілок включають:  
+- Захист від прямих комітів (force push) у визначені гілки, що може допомогти уникнути випадкового чи невідомого перезаписування історії.
+- Вимоги щодо обов'язкового код-рев'ю перед об'єднанням змін в захищену гілку. 
+- Обов'язкове проходження тестів (Налаштування вимог щодо автоматизованих тестів перед об'єднанням).
+- Заборона видалення гілок без відповідних прав доступу
+- Відомості про код-рев'ю: Відображення інформації про код-рев'ю та стан тестування прямо на сторінці GitHub.  
+
+*Щоб налаштувати правило захисту гілок на GitHub, ви зазвичай переходите в налаштування репозиторію, обираєте вкладку "Settings", а потім переходите до розділу "Branches" або "Branch protection rules".*
+
+## Coding Session Telebot - фреймворк для написання власних ботів для телеграм бота
+1. Продовжуємо використання репозиторію, наповненому в попередній практичній роботі.  
+- Програми на `GO` складаються з пакетів.
+- Зазвичай пакети залежать від інших зовнішніх або вбудованих в стандартну бібліотеку пакетів.  
+
+2. Щоб використовувати пакет потрібно спочатку його імпортувати. Це робиться за допомогою конструкції, що називається декларацією імпорту, що складається з ідентифікатору `telebot` який буде далі використовуватись в коді, та шляху до пакету що імпортується `gopkg.in/telebot.v3`:
+```go
+import (
+	"fmt"
+
+	"github.com/spf13/cobra"
+	telebot "gopkg.in/telebot.v3"
+)
+```
+- В даному випадку сервіс [gopkg.in](https://labix.org/gopkg.in) надає версіоновані url-адреси, які містять відповідні метадані для переправлення інструменту `GO` на чітко визначені репозиторії **github**
+
+3. Задекларуємо змінну `TeleToken`, значення якої буде отримуватись автоматично із змінної середовища під час старту програми за допомогою функції `os.Getenv`:    
+```go
+var (
+	// TeleToken bot
+	TeleToken = os.Getenv("TELE_TOKEN")
+)
+```
+
+4. Додамо код функції `Run` в блоці хендлера `kbot cmd`, це буде форматований вивід версії нашої програми при запуску та блок ініціалізації `kbot`, що являє собою створення нового боту з параметрами: 
+```go
+	Run: func(cmd *cobra.Command, args []string) {
+		fmt.Printf("kbot %s started", appVersion)
+		kbot, err := telebot.NewBot(telebot.Settings{
+			URL:	"",
+			Token:	TeleToken,
+			Poller: &telebot.LongPoller{Timeout: 10 * time.Second},
+		})
+	},
+```
+
+5. Додамо в цей же блок обробник помилок, швидше за все це буде помилка відсутності токена у змінних середовища, отже так її ї опишемо:   
+```go
+		if err !=nil {
+			log.Fatalf("Please check TELE_TOKEN env variable. %s", err)
+			return
+		}
+```
+
+6. Код хендлера буде обробляти подію `telebot.OnText`, тоб-то коли ми будемо отримувати нові повідомлення в Телеграмі буде виконуватись функція, що містить параметр `telebot.Context` для подальшої його обробки. В кінці блоку додамо `kbot.Start()` для запуску хендлера та його код. 
+```go
+		kbot.Handle(telebot.OnText, func(m telebot.Context) error {
+			log.Print(m.Message(),Payload, m.Text())
+			return err
+		})
+		
+		kbot.Start()
+```
+
+7. Компілюємо код. А перед тим зробимо форматування та вирівнювання коду, а також завантажимо пакети та залежності командою `go get`:  
+```bash
+$ gofmt -s -w ./
+$ go get
+go: downloading gopkg.in/telebot.v3 v3.1.4
+go: added gopkg.in/telebot.v3 v3.1.4
+$ go build -ldflags "-X="github.com/vit-um/kbot/cmd.appVersion=v1.0.1
+# github.com/vit-um/kbot/cmd
+cmd/kbot.go:33:39: undefined: telebot.settings
+cmd/kbot.go:40:8: undefined: log.FatalI
+cmd/kbot.go:45:27: undefined: Payload
+
+# виправляємо помилки в коді та повторюємо команди
+$ gofmt -s -w ./                                                     
+$ go build -ldflags "-X="github.com/vit-um/kbot/cmd.appVersion=v1.0.1
+$ ./kbot
+A longer description that spans multiple lines and likely contains
+examples and usage of using your application. For example:
+
+Cobra is a CLI library for Go that empowers applications.
+This application is a tool to generate the needed files
+to quickly create a Cobra application.
+
+Usage:
+  kbot [command]
+
+Available Commands:
+  completion  Generate the autocompletion script for the specified shell
+  help        Help about any command
+  kbot        A brief description of your command
+  version     A brief description of your command
+
+```
+
+8. Виходить що для запуску основного функціоналу програми потрібно два рази набирати її назву, не кошерно... Змінимо назву команди за допомогою введення аліасу:  
+```go
+var kbotCmd = &cobra.Command{
+	Use:     "kbot",
+	Aliases: []string{"go"},
+	Short:   "A brief description of your command",
+	Long: `A longer description that spans multiple lines and likely contains examples
+and usage of using your command. For example:
+
+Cobra is a CLI library for Go that empowers applications.
+This application is a tool to generate the needed files
+to quickly create a Cobra application.`,
+```
+
+9. Компілюємо код та запускаємо ще раз:  
+```bash
+$ go build -ldflags "-X="github.com/vit-um/kbot/cmd.appVersion=v1.0.1
+$ ./kbot go
+kbot v1.0.1 started2023/11/12 15:16:38 Please check TELE_TOKEN env variable. telegram: Not Found (404)
+
+```
+
+10. Підготуємо бота. Відкриємо телеграм, знайдемо `BotFather` та створимо нового бота командою `/newbot`:   
+
+![Telegtam Bot](.img/telegtam_bot.png)  
+
+11. В терміналі призначимо змінні середовища безпечно за допомогою наступної команди, що не залишає слідів в логах:  
+```bash
+$ read -s TELE_TOKEN
+# Ctr+V and Enter
+$ echo $TELE_TOKEN
+0123456789:ARFGGy73tDv2iDL3tLy5_2p3ySKMI8d7M3k
+$ export TELE_TOKEN
+$ ./kbot go
+kbot v1.0.1 started
+# Запустимо бота в телеграмі та отримаємо в консолі наступний відгук 
+2023/11/12 16:04:40 /start
+# Надішлемо повідомлення з боту
+2023/11/12 16:06:33 Hello
+```
+
+12. Додамо трохи коду до хендлеру щоб забезпечити двосторонній зв'язок. 
+```go
+		kbot.Handle(telebot.OnText, func(m telebot.Context) error {
+			log.Print(m.Message().Payload, m.Text())
+			payload := m.Message().Payload
+
+			switch payload {
+			case "hello":
+				err = m.Send(fmt.Sprintf("Hello I'm Kbot %s!", appVersion))
+			}
+			
+			return err
+		})
+
+```
+
+13. Зберемо наступну версію коду та перевіримо як це працює:  
+```bash
+$ go build -ldflags "-X="github.com/vit-um/kbot/cmd.appVersion=v1.0.2
+$ ./kbot go
+kbot v1.0.2 started2023/11/12 16:14:12 /start
+2023/11/12 16:14:25 hello
+2023/11/12 16:14:46 hello/start hello
+```
+
+![hello](.img/start_hello.png)  
+
+### Посилання на бібліотеки:
+[Cobra is a library for creating powerful modern CLI applications](github.com/spf13/cobra)  
+[Native GPIO-Gophers for your Pi](github.com/stianeikeland/go-rpio)  
+[Telebot is a bot framework for Telegram Bot API](github.com/tucnak/telebot)  
+[Telegram Bot API](https://core.telegram.org/bots/api)  
+
+### Запитання в тесті до яких довелось шукати відповідь   
+1. Для чого потрібен Git bisect?  
+`Git bisect` - це інструмент у Git, який допомагає ефективно та автоматично визначити коміт, який призвів до появи багу або вади в коді. Це робиться за допомогою бінарного пошуку, шляхом автоматичного виключення підсумкових комітів.
+**Основний процес виглядає так:**
+- Ви позначаєте коміт, в якому присутня вада, як поганий (bad).  
+- Ви позначаєте коміт, в якому вади немає, як хороший (good).  
+- Git автоматично обирає серединний коміт між хорошим і поганим станом.
+- Ви вказуєте Git, чи є обраний коміт хорошим чи поганим.
+- Процес повторюється, поки не буде знайдений той самий коміт, що інтродуктивний ваду.
+*Git bisect дозволяє швидко та ефективно локалізувати проблемний коміт серед великої кількості комітів у історії проекту.*
+2. Що таке GitHub flow?  
+`GitHub Flow` - це легкий і гнучкий процес розробки програмного забезпечення, який використовується зокрема на платформі GitHub. Цей підхід спроектований для спрощення робочого процесу та забезпечення ефективного взаємодії між розробниками.
+**Основні принципи GitHub Flow включають наступне:**
+- `Branch:` Розробка ведеться в окремих гілках (branches). Кожна нова функція чи виправлення багу розробляється в своїй власній гілці.
+- `Pull Request (PR):` Після завершення роботи над функцією чи виправленням багу, розробник відкриває Pull Request, щоб обговорити, рецензувати та об'єднати зміни з основною гілкою.
+- `Discuss and Review:` У відкритому Pull Request відбувається обговорення внесених змін. Інші розробники можуть рецензувати код, коментувати та вносити пропозиції.
+- `Merge:` Після успішної рецензії та вирішення всіх коментарів зміни можуть бути об'єднані (merged) в основну гілку.
+- `Deploy:` Після об'єднання змін у основну гілку, код може бути автоматично розгорнутий (deployed) на тестовий чи продуктивний сервер.
+- `Release:` Якщо об'єднання змін проходить успішно і код готовий до релізу, то можна створити новий реліз.
+*Цей процес покликаний працювати швидко і ефективно, дозволяючи розробникам швидко вносити зміни, обговорювати їх та впроваджувати в продукт. GitHub Flow є доброю практикою для роботи у великих або невеликих командах, орієнтованих на часті випуски та невеликі ітерації.*
+
