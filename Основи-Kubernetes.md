@@ -1,6 +1,4 @@
-## Основи Kubernetes
-
-### Історія розвитку Kubernetes
+## Історія розвитку Kubernetes
 - **Початок:** `Квітень 2015 року` — вийшла публікація від Google [Large-scale cluster management with Borg](./img/Large-scale-cluster.pdf) (Керування великомасштабним кластером у Google з використанням Borg).  
 
 ![Borg](.img/borg.png)
@@ -20,6 +18,32 @@
 ![istio](.img/istio.png) 
 
 
-### З чого почати вивчення Kubernetes
-[Certified Kubernetes Administrator (CKA)](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/)
+## З чого почати вивчення Kubernetes
+1. План вивчення з нуля можна скласти на базі матеріалу [Certified Kubernetes Administrator (CKA)](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/)  
 
+![Competencies](.img/competencies.png)  
+
+2. Linux Foundation пропонує Learning Path з 30 великих тем, починаючи з основ операційної системи Linux, Хмарних обчислень, Kubernetes, і Gitops  
+
+3. Максимальний фокус адміністратора Kubernetes на [Core Concepts](https://kubernetes.io/uk/docs/concepts/)
+
+![core_concept](.img/core_concept.png) 
+
+4. `Networking` або мережевий рівень — мережева підсистема Linux, на базі якої реалізовано Kubernetes networking, напевно, один з найскладніших аспектів як для вивчення, розуміння і правильного налаштування.   
+
+![Networking](.img/networking.png)
+
+5. `Для DevOps` важливо розібратися в ключових моментах мережевої взаємодії рівня L3-L4 через CNI (container Network interface),iptables/ipvs і eBPF.  
+ - `Kubernetes Ingress` — забезпечує балансування та термінування SSL і віртуальний хостинг на основі імен. Призначений для HTTP/HTTPS  
+ - `Kubernetes Service` — це абстракції над мережевою підсистемою. Призначений для TCP/UDP трафіку.
+ - `API Gateways і Service Mesh` - Маршрутизація в Kubernetes  
+
+![K_gateway](.img/k_gateway.png) 
+
+6. `Для розробників` — акцент на дизайн пода (pod), найменшої одиниці управління в Kubernetes. У поді живе контейнер. І дизайн життєвого циклу контейнера, одне з основних завдань для ефективності використання Kubernetes як оркестратора. `Конфігурація і Observability` — розуміння як налаштовувати систему, а також мати можливість відстежувати, як ця система працює після запуску. Потрібно зібрати метрики та логи для повного розуміння стану. Чи все працює як задумано.  
+
+7. `Для фахівця безпеки` — запобігання потенційним вразливостям, моніторинг і аналіз поточного стану системи, виявлення аномалій. Розуміння повного циклу функціонування системи. Має вміти установку та налаштування безпеки кластеру.
+
+![Alt text](.img/devsecops.png) 
+
+## Kubernetes та DevOps
