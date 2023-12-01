@@ -353,17 +353,35 @@ k3d-argo-server-0   65m          1%     2450Mi          31%
 
 ## Pod та ресурси Kubernetes
 
-`Pod` — це логічний хост для одного або декількох контейнерів, який інкапсулює сховище, мережу та інші ресурси, необхідні для роботи
-контейнерів. Кожен pod у Kubernetes має унікальну` IP-адресу`, а контейнери в межах одного поду можуть взаємодіяти один з одним через локальний хост.  
+`Pod` — це логічний хост для одного або декількох контейнерів, який інкапсулює сховище, мережу та інші ресурси, необхідні для роботи контейнерів. Кожен pod у Kubernetes має унікальну` IP-адресу`, а контейнери в межах одного поду можуть взаємодіяти один з одним через локальний хост.   
+От же що таке [Kubernetes Pod](https://devopscube.com/kubernetes-pod/) та які властивості йому притаманні:  
+- Всі контейнери у поді завжди розміщуються на одному візлі 
+- Кожен контейнер працює в своїй власній `cgroup`, але вони розділяють один `namespace`
+- Процеси запущені в одному поді використовують одну й туж IP адресу та пул портів  
+- Файлова система доступна та розділяється між всіма процесами  
+
+![Pod in Kubernetes](.img/pod_in_kube.png) 
+
+Контрольне запитання: **Чи будуть контейнери правильно працювати якщо вони розмістяться на різних фізичних серверах?**    
+- **НІ НЕ БУДУТЬ:** Один под є правильним вибором для розміщення контейнерів
+- **ТАК БУДУТЬ:**  Розділяйте контейнери на окремі поди 
 
 `Single-container pod` використовується, коли для запуску програми достатньо одного контейнера   
 
-`Multi-container pod` використовується, коли для запуску програми потрібно кілька контейнерів. Цей тип подів корисний для
-складних додатків, які потребують окремих контейнерів для різних компонентів, таких як вебсервер і база даних, між якими забезпечується зв'язок в межах одного поду.
+`Multi-container pod` використовується, коли для запуску програми потрібно кілька контейнерів. Цей тип подів корисний для складних додатків, які потребують окремих контейнерів для різних компонентів, таких як вебсервер і база даних, між якими забезпечується зв'язок в межах одного поду.
 
-`init` — спеціалізований тип контейнеру, що використовується для виконання завдань ініціалізації перед запуском основного контейнера. Відповідальний за налаштування конфігураційних файлів або завантаження даних  
+![Multi-container pod](.img/multipod.png)  
 
-`sidecar`— спеціалізований тип контейнеру, що надає додаткової функціональності основному контейнеру: ведення журналів, проксі або моніторинг.  
+Все що ми запускаємо в Kubernetes можна розділити на категорії
+1. `long time running service`:
+    - `Stateless` - процеси без збереження стану, наприклад Web-server 
+    - `Stateful` - процеси з збереженням стану, наприклад БД.
+2. `short term jobs` або короткострокові задачі
+3. `сервісні контейнери`, що відповідають збереження та передачу даних:
+    - `init` — спеціалізований тип контейнеру, що використовується для виконання завдань ініціалізації перед запуском основного контейнера. Відповідальний за налаштування конфігураційних файлів або завантаження даних  
+    - `sidecar`— спеціалізований тип контейнеру, що надає додаткової функціональності основному контейнеру: ведення журналів, проксі або моніторинг.  
+
+Все це можна розглядати як різні варіанти запуску контейнерів або процесів на серверах у специфічному оточені, підібраному під завдання, або як верхньорівневі об'єкти API Kubernetes, що контролюють групу або один под.     
 
 При виборі типу контейнеру слід враховувати наступні фактори:
 - масштабованість  
@@ -371,23 +389,49 @@ k3d-argo-server-0   65m          1%     2450Mi          31%
 - відмовостійкість  
 
 **Типи контейнерів:**  
-`ReplicaSets`—  використовуються щоб забезпечити постійну роботу потрібної кількості ідентичних подів, що може покращити масштабованість та відмовостійкість.    
-`StatefulSets`— використовуються для додатків зі збереженням станів, які потребують постійного зберігання та впорядкованого розгортання, наприклад, бази даних.   
+`ReplicaSets` —  використовуються щоб забезпечити постійну роботу потрібної кількості ідентичних подів, що може покращити масштабованість та відмовостійкість.    
+`StatefulSets`— використовуються для додатків зі збереженням станів, які потребують постійного зберігання та впорядкованого розгортання, наприклад, бази даних. На відміну від Deployment, модулі StatefulSet не є взаємозамінними. Кожен модуль має унікальний постійний ідентифікатор, який контролер зберігає протягом будь-якого перепланування.     
+
+![Container_types](.img/container_types.png)  
  
+
 **Типи ресурсів:**  
-`Deployment`— використовується для керування розгортанням і масштабуванням контейнерних додатків, гарантує, що вказана кількість реплік контейнера працює постійно, а також підтримує оновлення та rollback для безперебійного оновлення додатків.   
-`ReplicasSet`— використовується для забезпечення постійної роботи вказаної кількості реплік контейнера. Набори реплік можуть використовуватися для горизонтального масштабування подів або для забезпечення високої доступності шляхом створення декількох реплік одного і того ж поду.  
+`Deployment`— використовується для керування розгортанням і масштабуванням контейнерних додатків, гарантує, що вказана кількість реплік контейнера працює постійно, а також підтримує оновлення та rollback для безперебійного оновлення додатків.    
+`ReplicaSet`— використовується для забезпечення постійної роботи вказаної кількості реплік контейнера. Набори реплік можуть використовуватися для горизонтального масштабування подів або для забезпечення високої доступності шляхом створення декількох реплік одного і того ж поду.  
 `StatefulSet`— використовується для програм зі станом, які потребують стабільних мережевих ідентифікаторів та впорядкованого розгортання.   
 `DaemonSet`— гарантують, що на кожному вузлі кластера працює певний модуль, що може бути корисним для запуску утиліт, таких як збирачі журналів або агенти моніторингу.  
 `Services`—  визначає логічний набір подібних за функціональністю піддоменів, до яких можна звертатися через їхні імена. Вона дозволяє забезпечити стійку адресацію для робочих навантажень у кластері та забезпечує взаємодію між контейнерами, що входять до складу служби.  
 `Ingresses` (Входи) — визначає правила маршрутизації трафіку зовнішнього світу до служб у кластері. Це дає змогу здійснювати управління трафіком, використовуючи правила, такі як маршрутизація за URL, вирішення імен та інші. Ingress дозволяє ефективно керувати зовнішнім доступом до додатків, що розгортані в Kubernetes.  
 `Persistent Volumes` (Постійні томи, PV) — це механізм у Kubernetes, який надає стійкі зберігаючі об'єкти для контейнерів. Вони дозволяють зберігати дані поза межами контейнерів, щоб забезпечити постійність навіть під час перезапуску або перерозгортання контейнерів. Persistent Volumes можуть бути використані для зберігання інформації, такої як бази даних, файли конфігурації та інші дані, що потребують постійного зберігання.    
 
+`Pod` як абстракція над контейнерами керується верхньорівневими ресурсами `ReplicaSet`, який в свою чергу підпорядковується `Deployment`   
+
+![Deployment](.img/6_level_abstr.png)  
+`Deployment` - це ресурс, що має назву `pod blueprint` або проект поду. Об'єкт, у якому ми описуємо специфікацію поду.  `Deployment` за цією специфікацією створить `ReplicaSet` - об'єкт, що керує кінцевим набором подів. Таким чином всі ці абстракції дають нам повний контроль над життєвим циклом всіх реплік і копій поду.  
+
+![Deployment](.img/abstr_deployment.png)  
+
+### Kubernetes Services
+
 **Типи сервісів:**   
 `clusterIP`— використовується для надання доступу до набору подів до інших подів у тому ж кластері. Цей тип сервісу надає стабільну IP-адресу та DNS-ім'я для доступу до вузлів, що може бути корисним для внутрішньої комунікації між різними компонентами програми.  
 `nodePort` — відповідає за надання доступу до набору подів зовнішньому світу шляхом відкриття порту на кожному вузлі в кластері. Цей тип сервісу корисний для доступу до додатків ззовні кластера, наприклад, з веббраузера або іншого зовнішнього клієнта.  
 `LoadBalancer`— спеціалізований тип сервісу для розподілу трафіку між набором подів за допомогою балансувальника навантаження, наданого хмарним провайдером.   
 `ExternalName`— використовується для надання псевдоніму зовнішньому сервісу, такому як база даних або API, який не працює в кластері Kubernetes.  
+Мета Kubernetes `Headless Service` полягає в тому, щоб створити сервіс, який не має кластерного IP  
+
+[Kubernetes: ClusterIP vs NodePort vs LoadBalancer, Services, and Ingress – an overview with examples](https://rtfm.co.ua/en/kubernetes-clusterip-vs-nodeport-vs-loadbalancer-services-and-ingress-an-overview-with-examples/)
+
+Сполучною ланкою для ресурсів яка дозволяє їм взаємодіяти між собою та з користувачем є сервіси `Services`. Це абстракція нал мережевою системою Linux, яка утворює комунікацію всередині кластеру (потік що називається: Схід - Захід [W<-->E]), та комунікацію з зовнішнім середовищем (потік Північ - Південь [S<-->N]).    
+
+![Services](.img/kub_services.png) 
+
+У вигляді схеми `Kubernetes Service` можна розглядати як ієрархію:
+1. зовнішнього `LoadBalancer` 
+2. зарезервованих портів під кожен сервіс на подах, 
+3. порт-mapping та маршрутизацію кожного конкретного контейнеру  
+
+![Base resources](.img/base_resources.png) 
 
 `Custom Resource Definitions (CRD)` — розширює API Kubernetes, створюючи користувацькі ресурси та контролери. CRD дозволяють визначати власні типи ресурсів з власними властивостями та поведінкою, а
 потім керувати цими ресурсами за допомогою інструментів та API Kubernetes. CRD особливо корисні для керування **базами даних**, **чергами повідомлень** або **моделями машинного навчання**. 
@@ -406,6 +450,432 @@ k3d-argo-server-0   65m          1%     2450Mi          31%
 
 `Operators` — це фреймворки для створення та керування додатками Kubernetes з використанням кастомних ресурсів і контролерів. Оператори дозволяють автоматизувати складні завдання розгортання та управління, такі як масштабування, оновлення та моніторинг додатків, використовуючи кастомні ресурси, які визначають властивості та поведінку програми. Оператори можна створювати за допомогою мов програмування, таких як `Go` або `Python`, а розгортати і керувати ними можна як будь-якими іншими ресурсами Kubernetes  
 
+![Operators](.img/k_perators.png)  
+
 `Operators та Helm` в Kubernetes інструментами, які взаємодоповнюють один одного та забезпечують різні рівні абстракції та кастомізації для розгортання та керування контейнеризованими програмами. Оператори корисні для керування складними додатками, які потребують спеціальної логіки та автоматизації, в той час як Helm чарти корисні для розгортання та керування додатками, які слідують стандартній конфігурації та шаблону розгортання.  
 
+
 ### Практична частина
+1. Для виконання практичної частини будемо використовувати [Google Cloud](https://shell.cloud.google.com/):
+```bash
+Welcome to Cloud Shell! Type "help" to get started.
+To set your Cloud Platform project in this session use “gcloud config set project [PROJECT_ID]”
+$ gcloud config set project devops-55250
+Updated property [core/project].
+(devops-55250)$ 
+```
+
+2. Переходимо в інтерактивний режим `gcloud` щоб розгорнути кластер в зоні `us-central1-a` на двох ВМ типу `e2-medium`. Ім'я кластеру дамо `demo`.  
+
+```bash
+(devops-55250)$ gcloud beta interactive 
+Welcome to the gcloud interactive shell environment.
+
+    Tips:
+
+      o start by typing commands to get auto-suggestions and inline help
+      o use tab, up-arrow, or down-arrow to navigate completion dropdowns
+      o use space or / to accept the highlighted dropdown item
+      o run gcloud <alpha|beta> interactive --help for more info
+
+    Run $ gcloud feedback to report bugs or request new features.
+
+$ gcloud container clusters create demo --zone us-central1-a --machine-type e2-medium --num-nodes 2
+Default change: VPC-native is the default mode during cluster creation for versions greater than 1.21.0-gke.1500. To create advanced routes based clusters, please pass the `--no-enable-ip-alias` flag
+Default change: During creation of nodepools or autoscaling configuration changes for cluster versions greater than 1.24.1-gke.800 a default location policy is applied. For Spot and PVM it defaults to ANY, and for all other VM kinds a BALANCED policy is used. To change the default values use the `--location-policy` flag.
+Note: Your Pod address range (`--cluster-ipv4-cidr`) can accommodate at most 1008 node(s).
+ERROR: (gcloud.container.clusters.create) ResponseError: code=403, message=Kubernetes Engine API has not been used in project devops-55250 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/container.googleapis.com/overview?project=devops-55250 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.
+```
+3. Отримали помилку та посилання за яким її можна виправити, скористаємось ним виконавши наступні кроки:  
+- Дозволяємо Engine API
+![Engine API](.img/Engine_API.png)  
+- Бачимо попередження про необхідність `Credentials`, тому переходимо за посиланням
+![Engine API](.img/Engine_API-1.png) 
+- Обираємо за рекомендацією `Credential Type`   
+![Engine API](.img/Engine_API-2.png)  
+- Повторимо запит на створення кластеру:  
+```bash
+$ gcloud container clusters create demo --zone us-central1-a --machine-type e2-medium --num-nodes 2
+Default change: VPC-native is the default mode during cluster creation for versions greater than 1.21.0-gke.1500. To create advanced routes based clusters, please pass the `--no-enable-ip-alias` flag
+Default change: During creation of nodepools or autoscaling configuration changes for cluster versions greater than 1.24.1-gke.800 a default location policy is applied. For Spot and PVM it defaults to ANY, and for all other VM kinds a BALANCED policy is used. To change the default values use the `--location-policy` flag.
+Note: Your Pod address range (`--cluster-ipv4-cidr`) can accommodate at most 1008 node(s).
+Creating cluster demo in us-central1-a... Cluster is being health-checked (master is healthy)...done.                                                
+Created [https://container.googleapis.com/v1/projects/devops-55250/zones/us-central1-a/clusters/demo].
+To inspect the contents of your cluster, go to: https://console.cloud.google.com/kubernetes/workload_/gcloud/us-central1-a/demo?project=devops-55250
+kubeconfig entry generated for demo.
+NAME: demo
+LOCATION: us-central1-a
+MASTER_VERSION: 1.27.3-gke.100
+MASTER_IP: 35.184.245.57
+MACHINE_TYPE: e2-medium
+NODE_VERSION: 1.27.3-gke.100
+NUM_NODES: 2
+STATUS: RUNNING
+```
+
+3. Після створення кластеру отримаємо налаштування `kubeconfig` наступною командою:  
+```bash
+$ gcloud container clusters get-credentials demo --zone us-central1-a --project devops-55250 
+Fetching cluster endpoint and auth data.
+kubeconfig entry generated for demo.
+
+#Перелік створених контейнерів:
+$ gcloud container clusters list
+NAME: demo
+LOCATION: us-central1-a
+MASTER_VERSION: 1.27.3-gke.100
+MASTER_IP: 35.184.245.57
+MACHINE_TYPE: e2-medium
+NODE_VERSION: 1.27.3-gke.100
+NUM_NODES: 2
+STATUS: RUNNING
+```
+
+4. Перевіримо ресурси, та звернемо увагу наскільки їх більше на відміну від локального розгортання за рахунок сервісних контейнерів:  
+```bash
+$ alias k=kubectl
+$ k get all -A
+```
+
+5. Згадаємо в якому середовищі ми працюємо. Це директорія demo з Dockerfile нашого першого ОК-серверу. Який ми пушили в реєстр гугла з тегом демо версії v1.0.0
+
+```bash
+$ pwd
+/home/umanetsvitaliy/demo
+$ ls
+config.json  Dockerfile  rootfs
+$ cat Dockerfile
+    FROM busybox 
+    CMD while true; do { echo -e 'HTTP/1.1 200 OK\n\n Version: 1.0.0'; } | nc -vlp 8080; done
+    EXPOSE 8080
+$ docker push gcr.io/devops-55250/demo:v1.0.0
+The push refers to repository [gcr.io/devops-55250/demo]
+An image does not exist locally with the tag: gcr.io/devops-55250/demo
+
+$ docker build .
+
+$ docker images
+REPOSITORY   TAG       IMAGE ID       CREATED        SIZE
+<none>       <none>    c613587b7e6b   4 months ago   4.26MB
+
+$ docker tag c613587b7e6b gcr.io/devops-55250/demo:v1.0.0
+
+$ docker images
+REPOSITORY                 TAG       IMAGE ID       CREATED        SIZE
+gcr.io/devops-55250/demo   v1.0.0    c613587b7e6b   4 months ago   4.26MB
+
+$ docker push gcr.io/devops-55250/demo:v1.0.0
+The push refers to repository [gcr.io/devops-55250/demo]
+3d24ee258efc: Layer already exists 
+v1.0.0: digest: sha256:5d7d48c7e01ae5e628eb5286622b0ce5b1cc412ab5767e848c3886473d44ef44 size: 528
+```
+
+6. Налаштуємо наше робоче середовище та namespace:
+```bash
+$ sudo apt install zsh
+
+$ wget https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh
+$ sh install.sh
+
+$ nano ~/.zshrc  
+
+source ~/.kube-ps1/kube-ps1.sh
+PROMPT='$(kube_ps1)'$PROMPT
+alias k=kubectl 
+
+$ source ~/.zshrc
+(⎈|gke_devops-55250_us-central1-a_demo:N/A)➜  demo 
+
+$ source <(kubectl completion zsh)
+$ kubectl completion zsh > "${fpath[1]}/_kubectl"
+
+$ k create ns demo
+namespace/demo created
+
+$ k config set-context --current --namespace demo      
+Context "gke_devops-55250_us-central1-a_demo" modified.
+(⎈|gke_devops-55250_us-central1-a_demo:demo)➜  demo 
+
+```
+7. Створимо deploy або проект поду, тоб-то ресурс в якому ми описуємо специфікацію поду:
+```sh
+$ k create deployment demo --image gcr.io/devops-55250/demo:v1.0.0
+
+$ k get deploy                                                    
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE
+demo   1/1     1            1           5s
+
+# deployment за цією специфікацією створить ReplicaSets, об'єкт що керує кінцевим набором подів
+$ k get po
+NAME                    READY   STATUS    RESTARTS   AGE
+demo-6695d747b4-qwr9v   1/1     Running   0          3m22s
+
+$ k get all
+NAME                        READY   STATUS    RESTARTS   AGE
+pod/demo-6695d747b4-qwr9v   1/1     Running   0          4m12s
+
+NAME                   READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/demo   1/1     1            1           4m13s
+
+NAME                              DESIRED   CURRENT   READY   AGE
+replicaset.apps/demo-6695d747b4   1         1         1       4m12s
+```
+
+8. Скористуємось сервісом "прямо із коробки" та створимо сервіс типу `LoadBalancer` Команда `expose` приймає параметри тип сервісу `LoadBalancer`, зовнішній порт `80` та порт до якого адресується мережевий трафік для взаємодії з подом `8080`.    
+```sh
+$ k expose deployment demo --port 80 --type LoadBalancer --target-port 8080 service/demo exposed
+
+# cloud controller manager через google API-server створить зовнішній LoadBalancer, реальну IP адресу на налаштує cloud-маршрутизацію    
+$ k get svc -w
+NAME   TYPE           CLUSTER-IP     EXTERNAL-IP      PORT(S)        AGE
+demo   LoadBalancer   10.68.13.114   35.184.238.228   80:30075/TCP   52s
+
+# після призначення адреси отримаємо відповідь від нашого серверу-застосунку
+$ curl 35.184.238.228
+ Version: 1.0.0
+
+# збережемо призначену IP адресу в змінній LB 
+$ k get svc demo -o jsonpath="{..ingress[0].ip}"
+35.184.238.228%                                      
+# тут ми вказали вивести конкретне поле з json структури яке містить IP-адресу першого ingress-у
+$ LB=$(k get svc demo -o jsonpath="{..ingress[0].ip}")
+
+$ echo $LB
+35.184.238.228
+
+$ curl $LB
+ Version: 1.0.0
+``` 
+
+9. Внесемо зміни в докер-файл замінивши версію на наступну `Version: 2.0.0`, зберемо контейнер та завантажимо його в реєстр:
+```sh
+$ nano Dockerfile
+$ docker build . -t gcr.io/devops-55250/demo:v2.0.0 
+[+] Building 0.4s (5/5) FINISHED                   docker:default
+
+$ docker push gcr.io/devops-55250/demo:v2.0.0
+The push refers to repository [gcr.io/devops-55250/demo]
+3d24ee258efc: Layer already exists 
+v2.0.0: digest: sha256:ff121a92885d0db7e612710d3e7fc06f3927b4327b9484ea6a107197ad976a04 size: 528
+```
+
+10. В окремому терміналі запустимо цикл запиту на адресу балансеру:
+```sh
+$ LB=$(k get svc demo -o jsonpath="{..ingress[0].ip}")
+$ curl $LB
+ Version: 1.0.0
+$ while true; do curl $LB; sleep 0.3; done
+```
+
+11. Виконаємо оновлення на нову версію деплойменту  
+```sh
+$ k set image deploy demo demo=gcr.io/devops-55250/demo:v2.0.0
+deployment.apps/demo image updated
+
+$ k get deployments.apps -o wide
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                            SELECTOR
+demo   1/1     1            1           57m   demo         gcr.io/devops-55250/demo:v2.0.0   app=demo
+```
+12. Засвоїмо нову команду `rollout`. Команда для процесу розгортання ресурсів  
+```sh
+# подивимось на історію для деплойменту demo та побачимо, що було дві ревізії початкова на на версію 2. 
+$ k rollout history deployment demo
+deployment.apps/demo 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+
+# відкотитись на попередню версію, або на будь яку точку в історії можна за допомогою опції undo
+$ k rollout undo deployment demo --to-revision 1 
+deployment.apps/demo rolled back
+
+# Було б коректно вказувати причину зміни та робити анотації до deployment. Це можна зробити двома шляхами
+# За допомогою застарілої опції --record до команди set image:
+$ k set image deploy demo demo=gcr.io/devops-55250/demo:v2.0.0 --record 
+Flag --record has been deprecated, --record will be removed in the future
+deployment.apps/demo image updated
+# Або прямою командою анотації
+$ k annotate deploy demo kubernetes.io/change-cause="update to v2.0.0"
+deployment.apps/demo annotated
+
+# Перевіримо
+$ k rollout history deployment demo
+deployment.apps/demo 
+REVISION  CHANGE-CAUSE
+3         <none>
+4         update to v2.0.0
+```
+
+13. Розглянемо як працюють мітки  
+```sh
+# Створимо ще один deployment з ім'ям demo-2
+$ k create deployment demo-2 --image gcr.io/devops-55250/demo:v2.0.0
+deployment.apps/demo-2 created
+
+# Виведемо поди з опцією показати мітки, де побачимо ім'я застосунку та хеші подів
+$ k get pod --show-labels                                           
+NAME                      READY   STATUS    RESTARTS   AGE    LABELS
+demo-2-85cb4d9bfb-qf6vk   1/1     Running   0          3m1s   app=demo-2,pod-template-hash=85cb4d9bfb
+demo-745cd8b559-72r9d     1/1     Running   0          14m    app=demo,pod-template-hash=745cd8b559
+# При виводі налаштувань сервісу у полі селектор ми побачимо які саме поди попадають у вибірку сервісу демо. 
+# Тоб-то саме на цей список подів будуть налаштовані правила IP-table. В даному випадку тільки под deployment-у demo підпадає під селектор 
+$ k get svc -o wide
+NAME   TYPE           CLUSTER-IP     EXTERNAL-IP      PORT(S)        AGE   SELECTOR
+demo   LoadBalancer   10.68.13.114   35.184.238.228   80:30075/TCP   71m   app=demo
+
+# Зробимо групову мітку run=demo та промаркуємо нею всі поди
+$ k label po --all run=demo
+pod/demo-2-85cb4d9bfb-qf6vk labeled
+pod/demo-745cd8b559-72r9d labeled
+
+# Призначимо мітку run=demo конкретному поду demo-6695d747b4-7nml5 
+$ kubectl label pod demo-6695d747b4-7nml5 run=demo
+pod/demo-6695d747b4-7nml5 labeled
+```
+
+14. За допомогою імперативної команди `edit` внесемо зміни у сервіс 
+```sh
+$ k edit svc demo
+service/demo edited
+```
+Команда `edit` робить запит на API-серверу на маніфест сервісу та відкриє його в локальному редакторі
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    cloud.google.com/neg: '{"ingress":true}'
+  creationTimestamp: "2023-12-01T19:38:46Z"
+  finalizers:
+  - service.kubernetes.io/load-balancer-cleanup
+  labels:
+    app: demo
+  name: demo
+  namespace: demo
+  resourceVersion: "213819"
+  uid: d95229fb-332c-4315-bd1f-08fe1a1bb0f0
+spec:
+  allocateLoadBalancerNodePorts: true
+  clusterIP: 10.68.13.114
+  clusterIPs:
+  - 10.68.13.114
+  externalTrafficPolicy: Cluster
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - nodePort: 30075
+    port: 80
+    protocol: TCP
+    targetPort: 8080
+  selector:
+    run: demo   # app: demo
+  sessionAffinity: None
+  type: LoadBalancer
+status:
+  loadBalancer:
+    ingress:
+    - ip: 35.184.238.228
+:%y
+:wq
+```
+Як тільки ми збережемо файл kubectl:
+- зробить валідацію,  
+- створить json payload,  
+- відправить маніфест на API-сервер де відбудуться зміни, 
+- балансер почне розподіляти трафік між двома подами рівномірно.
+
+15. Масштабуємо поди, розгорнувши потрібну кількість реплік deployment-у першої версії командою `scale`
+```sh
+$ k scale deployment demo --replicas 9
+deployment.apps/demo scaled
+# отже маємо співвідношення подів 1:9 або 10% - версія 1 та 90% - версія 2
+$ k get po -w
+NAME                      READY   STATUS    RESTARTS   AGE
+demo-2-85cb4d9bfb-qf6vk   1/1     Running   0          81m
+demo-6695d747b4-4zn9s     1/1     Running   0          38s
+demo-6695d747b4-5ck8b     1/1     Running   0          38s
+demo-6695d747b4-7nml5     1/1     Running   0          35m
+demo-6695d747b4-glc5p     1/1     Running   0          38s
+demo-6695d747b4-hhx9p     1/1     Running   0          38s
+demo-6695d747b4-lr56j     1/1     Running   0          37s
+demo-6695d747b4-m4cj9     1/1     Running   0          37s
+demo-6695d747b4-q8clf     1/1     Running   0          37s
+demo-6695d747b4-zcmxf     1/1     Running   0          37s
+```
+16. Зімітуємо `Canary deployment` 
+```sh
+# Як бачимо по виводу, після масштабування подів трафік не розподілився на нові поди і ось чому:   
+$ k get po -Lapp,run
+NAME                      READY   STATUS    RESTARTS   AGE   APP      RUN
+demo-2-85cb4d9bfb-qf6vk   1/1     Running   0          93m   demo-2   demo
+demo-6695d747b4-4zn9s     1/1     Running   0          12m   demo     
+demo-6695d747b4-5ck8b     1/1     Running   0          12m   demo     
+demo-6695d747b4-7nml5     1/1     Running   0          48m   demo     demo
+demo-6695d747b4-glc5p     1/1     Running   0          12m   demo     
+demo-6695d747b4-hhx9p     1/1     Running   0          12m   demo     
+demo-6695d747b4-lr56j     1/1     Running   0          12m   demo     
+demo-6695d747b4-m4cj9     1/1     Running   0          12m   demo     
+demo-6695d747b4-q8clf     1/1     Running   0          12m   demo     
+demo-6695d747b4-zcmxf     1/1     Running   0          12m   demo     
+
+# Щоб балансування запрацювало ми промаркуємо ще раз всі поди. 
+$ k label po --all run=demo
+pod/demo-2-85cb4d9bfb-qf6vk not labeled
+pod/demo-6695d747b4-4zn9s labeled
+pod/demo-6695d747b4-5ck8b labeled
+pod/demo-6695d747b4-7nml5 not labeled
+pod/demo-6695d747b4-glc5p labeled
+pod/demo-6695d747b4-hhx9p labeled
+pod/demo-6695d747b4-lr56j labeled
+pod/demo-6695d747b4-m4cj9 labeled
+pod/demo-6695d747b4-q8clf labeled
+pod/demo-6695d747b4-zcmxf labeled
+
+# На цей раз у вибірку попадають всі поди і ми бачимо інше розподілення версій та роботу  Canary deployment
+ Version: 2.0.0
+ Version: 1.0.0
+ Version: 1.0.0
+ Version: 1.0.0
+ Version: 1.0.0
+ Version: 1.0.0
+ Version: 1.0.0
+ Version: 1.0.0
+ Version: 1.0.0
+ Version: 1.0.0
+ Version: 1.0.0
+
+$ k get svc -o wide
+NAME   TYPE           CLUSTER-IP     EXTERNAL-IP      PORT(S)        AGE    SELECTOR
+demo   LoadBalancer   10.68.13.114   35.184.238.228   80:30075/TCP   163m   run=demo
+
+# Після перевірки ми можемо змінити співвідношення версій 
+$ k scale deployment demo --replicas 4
+deployment.apps/demo scaled
+
+$ k get po -Lapp,run
+NAME                      READY   STATUS    RESTARTS   AGE     APP      RUN
+demo-2-85cb4d9bfb-qf6vk   1/1     Running   0          111m    demo-2   demo
+demo-6695d747b4-5t78d     1/1     Running   0          3m16s   demo     demo
+demo-6695d747b4-grdcp     1/1     Running   0          3m16s   demo     demo
+demo-6695d747b4-skbvg     1/1     Running   0          101s    demo     demo
+demo-6695d747b4-vmcbv     1/1     Running   0          101s    demo     demo
+
+# або взагалі прибрати першу версію
+$ k scale deployment demo --replicas 0
+deployment.apps/demo scaled
+
+$ k get po -Lapp,run                  
+NAME                      READY   STATUS        RESTARTS   AGE     APP      RUN
+demo-2-85cb4d9bfb-qf6vk   1/1     Running       0          113m    demo-2   demo
+
+ Version: 2.0.0
+ Version: 2.0.0
+ Version: 2.0.0
+ Version: 2.0.0
+ Version: 2.0.0
+ Version: 2.0.0
+```    
+
+Тут проблема в імперативному підході, нові репліки подів не отримали мітку `run=demo`, тому що ми змінювали все вручну і deployment нічого не знає про ці зміни. Це дуже важливий момент в розумінні різниці підходів та мінусів в імперативних змінах інфраструктури. 
