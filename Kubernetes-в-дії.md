@@ -884,3 +884,99 @@ demo-2-85cb4d9bfb-qf6vk   1/1     Running       0          113m    demo-2   demo
 ```    
 
 Тут проблема в імперативному підході, нові репліки подів не отримали мітку `run=demo`, тому що ми змінювали все вручну і deployment нічого не знає про ці зміни. Це дуже важливий момент в розумінні різниці підходів та мінусів в імперативних змінах інфраструктури. 
+
+## Маніфести Kubernetes, YAML
+
+[YAML](https://www.cloudbees.com/blog/yaml-tutorial-everything-you-need-get-started) — Yet Another Markup Language, що з'явився на світ у 2001 році, являє собою мову серіалізації даних на основі `Unicode`. Акцент мови на даних, а не розмітці. По суті, YAML призначений для взаємодії з людиною і добре працює з сучасними мовами програмування.  
+
+Використовується для: 
+- конфігураційних файлів,  
+- обміну повідомленнями в інтернеті,  
+- зберігання об'єктів.
+
+В `декларативному` підході ми описуємо бажаний стан програмного середовища за допомогою `маніфестів`. Тобто,декларуємо конфігурацію за допомогою різного роду типів даних і форматів. Відступи використовуються для позначення вкладеності та загальної структури файлу `yaml`.  
+
+[Типи даних у YAML наступні](https://learnxinyminutes.com/docs/yaml/): 
+- `Скаляри (scalars)` — це рядки, цілі числа, булеві значення.  
+- `Послідовності (sequences)` — це списки, кожен елемент яких починається з дефісу (-).  
+- `Mappings` — дає можливість перерахувати ключі із значеннями.  
+
+Щоб **зберігати кілька yaml документів в одному файлі** потрібно **розділити їх трьома дефісами**. Це дуже допомагає у випадку, коли потрібно об'єднати групи об'єктів. Наприклад, ми можемо одним файлом описати всі необхідні об'єкти нашого застосунку: deployment, service, config map тощо.  
+```yaml
+---
+```
+
+Рекомендую вам скористатися утилітами `yq` і `jq` для зручного виведення, фільтрації та маніпуляції файлами у форматі YAML та JSON відповідно. 
+
+`YAML` реалізовано як надбудову формату `JSON`. Це означає, що ми можемо аналізувати `JSON` за допомогою парсера `YAML`. В JSON точно швидший і простіший парсинг серіалізованих об'єктів, тому саме його використовують як формат передачі даних у Kubernetes API. Але, наприклад, у JSON немає можливості коментарів, а YAML у цьому випадку більш читабельний.
+
+![Runtime](.img/runtime_y_j.png)  
+
+`Маніфести Kubernetes` — це конфігураційні файли, які визначають бажаний стан кластера Kubernetes (ім'я, мітки та параметри конфігурації.) Вони написані у форматі YAML або JSON і описують ресурси, які потрібно створити, оновити або видалити на кластері. 
+
+Замість того, щоб вручну налаштовувати кожен ресурс у кластері, ви можете визначити бажаний стан у маніфесті і дозволити Kubernetes обробляти деталі реалізації. Цей підхід відомий як `Infrastructure as Code (IaC)` і широко використовується в індустрії для управління складною хмарною інфраструктурою.
+
+Щоб застосувати маніфест до кластера використовують Інструмент `kubectl`, який прочитає маніфест і створить ресурси на
+кластері, як зазначено. Якщо на кластері вже існують ресурси з такими ж іменами, як і визначені у маніфесті, kubectl apply оновить наявні ресурси, щоб вони відповідали бажаному стану.
+
+Які є варіанти створити маніфест:
+- вивчити специфікацію і написати все власноруч (`kubectl` explain може нам у цьому допомогти);  
+- експортувати об'єкт з kubectl get опцією -o yaml або json (файл буде роздутий технічною інформацією);  
+- згенерувати файли доступними онлайн ресурсами, наприклад, k8syaml.com.  
+
+`kubectl create` містить список із двадцяти шести об'єктів, але сюрприз, усіх, крім простого поду.  
+
+### Розглянемо структуру маніфестів, зберемо в пакет Helm та будемо готувати основу для CI/CD 
+1. Почнемо з [демо репозиторію](https://github.com/vit-um/go-demo-app) з прикладами маніфестів, зібраних для вивчення базових ресурсів:  
+    - liveness та readiness probe
+    - inject даних у контейнер
+    - монтування
+    - storages 
+    - secrets
+    - jobs, cronjobs
+    - services  
+2. Маніфест [поду](https://github.com/vit-um/go-demo-app/blob/master/yaml/app.yaml)
+```yaml
+apiVersion: v1 # версія API Kubernetes для створення об'єкту
+kind: Pod      # тип об'єкту
+metadata:      # унікальні дані для ідентифікації об'єкту
+  name: app
+  namespace: demo
+  labels: 
+    app: demo
+    run: demo
+spec:         # Стан що ми визначаємо для об'єкту (для кожного свій)
+  containers:
+    - image: gcr.io/k8s-k3s/demo:v1.0.0   # образ контейнеру 
+      name: app
+      ports:
+        - containerPort: 8000   # порт 
+          name: http            # ім'я поду за визначенням DNS
+```
+Формат специфікації відрізняється для кожного об'єкту та містить поля специфічні саме для цього об'єкту. 
+
+3. Специфікація [multi container pod](https://github.com/vit-um/go-demo-app/blob/master/yaml/app-multicontainer.yaml) включає список контейнерів  
+- В даному випадку з двома зв'язаними контейнерами: `nginx` та `debian`  
+- Як бачимо вони використовують той самий storage `name: html` але монтують кожен свою директорію `mountPath:`  
+- `emptyDir: {}` - спеціальний тип директорії, що надається поду на час виконання   
+- Контейнер `nginx` читає дані зі своєї директорії `/usr/share/nginx/html`  
+- Контейнер з `debian` пише дані `date >> /html/index.html;`, готуючи динамічний контент для web-серверу  
+
+4. Специфікація [Data inject](https://github.com/vit-um/go-demo-app/blob/master/yaml/app-volumeMounts.yaml)  
+- Включає точки монтування `volumeMounts:` та самі `volumes:`
+- Один под може використовувати будь яку кількість [типів томів](https://kubernetes.io/docs/concepts/storage/volumes/) одночасно:   
+- [Ефемерні типи томів або ephemeral volumes](https://www.airplane.dev/blog/kubernetes-ephemeral-storage) існують протягом терміну життя поду: 
+    - emptyDir;
+    - ConfigMap, downward API, secret;
+    - CSI volumes;
+    - Generic volumes;  
+- В той час як [Persistent Volumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/) існують і після перезапуску контейнеру, після закінчення терміну життя поду:  
+    - [cephfs](https://kubernetes.io/docs/concepts/storage/volumes/#cephfs);  
+    - [csi](https://kubernetes.io/docs/concepts/storage/volumes/#csi);  
+    - [fc (fibre channel)](https://kubernetes.io/docs/concepts/storage/volumes/#csi);  
+    - [hostPath](https://kubernetes.io/docs/concepts/storage/volumes/#hostpath); 
+    - [iscsi](https://kubernetes.io/docs/concepts/storage/volumes/#iscsi);  
+    - [local](https://kubernetes.io/docs/concepts/storage/volumes/#local);  
+    - [nfs (Network File System)](https://kubernetes.io/docs/concepts/storage/volumes/#nfs);
+    - [rbd (Rados Block Device)](https://kubernetes.io/docs/concepts/storage/volumes/#rbd);  
+- В даному випадку ми використовуємо `hostPath` щоб змонтувати каталог `/var/lib/app` локальної файлової системи ноди   
