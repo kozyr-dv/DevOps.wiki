@@ -577,9 +577,11 @@ $ sudo apt install zsh
 $ wget https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh
 $ sh install.sh
 
+$ git clone https://github.com/jonmosco/kube-ps1.git
+
 $ nano ~/.zshrc  
 
-source ~/.kube-ps1/kube-ps1.sh
+source ~/kube-ps1/kube-ps1.sh
 PROMPT='$(kube_ps1)'$PROMPT
 alias k=kubectl 
 
