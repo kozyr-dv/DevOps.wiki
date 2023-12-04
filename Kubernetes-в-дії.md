@@ -319,7 +319,7 @@ pod "nginx-77b4fdf86c-mskt9" force deleted
 Запуск кількох реплік застосунку вимагає способу балансування трафіку між усіма ними. Сервіси мають вбудований балансувальник навантаження `loadbalancer`, який буде розподіляти мережевий трафік між усіма подами поточного деплойменту.
 
 Сервіси будуть безперервно відстежувати запущені поди за допомогою `endpoints`, щоб переконатися, що трафік надсилається
-тільки на доступні контейнери. Масштабування здійснюється шляхом зміни кількості реплік у деплойменті.
+тільки на доступні контейнери. Масштабування здійснюється шляхом зміни кількості реплік у деплоймент.
 
 Коли у вас буде кілька екземплярів застосунку, ви зможете виконувати, так звані, `Rolling updates` — тобто, накочувати оновлення без простоїв — `zero downtime deployment`.
 
@@ -405,9 +405,9 @@ k3d-argo-server-0   65m          1%     2450Mi          31%
 `DaemonSet`— гарантують, що на кожному вузлі кластера працює певний модуль, що може бути корисним для запуску утиліт, таких як збирачі журналів або агенти моніторингу.  
 `Services`—  визначає логічний набір подібних за функціональністю піддоменів, до яких можна звертатися через їхні імена. Вона дозволяє забезпечити стійку адресацію для робочих навантажень у кластері та забезпечує взаємодію між контейнерами, що входять до складу служби.  
 `Ingresses` (Входи) — визначає правила маршрутизації трафіку зовнішнього світу до служб у кластері. Це дає змогу здійснювати управління трафіком, використовуючи правила, такі як маршрутизація за URL, вирішення імен та інші. Ingress дозволяє ефективно керувати зовнішнім доступом до додатків, що розгортані в Kubernetes.  
-`Persistent Volumes` (Постійні томи, PV) — це механізм у Kubernetes, який надає стійкі зберігаючі об'єкти для контейнерів. Вони дозволяють зберігати дані поза межами контейнерів, щоб забезпечити постійність навіть під час перезапуску або перерозгортання контейнерів. Persistent Volumes можуть бути використані для зберігання інформації, такої як бази даних, файли конфігурації та інші дані, що потребують постійного зберігання.    
+`Persistent Volumes` (Постійні томи, PV) — це механізм у Kubernetes, який надає стійкі зберігаючи об'єкти для контейнерів. Вони дозволяють зберігати дані поза межами контейнерів, щоб забезпечити постійність навіть під час перезапуску або перерозгортання контейнерів. Persistent Volumes можуть бути використані для зберігання інформації, такої як бази даних, файли конфігурації та інші дані, що потребують постійного зберігання.    
 
-`Pod` як абстракція над контейнерами керується верхньорівневими ресурсами `ReplicaSet`, який в свою чергу підпорядковується `Deployment`   
+`Pod` як абстракція над контейнерами керується верхньорівневі ресурсами `ReplicaSet`, який в свою чергу підпорядковується `Deployment`   
 
 ![Deployment](.img/6_level_abstr.png)  
 `Deployment` - це ресурс, що має назву `pod blueprint` або проект поду. Об'єкт, у якому ми описуємо специфікацію поду.  `Deployment` за цією специфікацією створить `ReplicaSet` - об'єкт, що керує кінцевим набором подів. Таким чином всі ці абстракції дають нам повний контроль над життєвим циклом всіх реплік і копій поду.  
@@ -931,7 +931,6 @@ spec:
 ```
 У цьому прикладі рівень контейнерів вкладений на один рівень нижче рівня контейнерів. Тому відступ для контейнерів становить чотири символи.
 
-
 Щоб **зберігати кілька yaml документів в одному файлі** потрібно **розділити їх трьома дефісами**. Це дуже допомагає у випадку, коли потрібно об'єднати групи об'єктів. Наприклад, ми можемо одним файлом описати всі необхідні об'єкти нашого застосунку: deployment, service, config map тощо.  
 ```yaml
 ---
@@ -1053,8 +1052,8 @@ spec:
 
 6. [Постійний том](yaml/app-pv.yaml) `pv` або `pvc`
 - Постійний том в сховищі - це частина сховища в кластері, яка виділена адміністратором або динамічно за допомогою `storageClass`
-Цей об’єкт API фіксує деталі реалізації сховища та робить їх прозорими для користувача, будь то NFS, iSCSI або система зберігання, яка відповідає конкретному хмарному провайдеру.
-- `PersistentVolumeClaim (PVC)` — це запит користувача на зберігання. Поди споживають ресурси вузлів, а PVC споживають ресурси PV. Модулі можуть запитувати певні рівні ресурсів (ЦП і пам’ять), рівень доступу (читання/запис), розмір тому. 
+Цей об'єкт API фіксує деталі реалізації сховища та робить їх прозорими для користувача, будь то NFS, iSCSI або система зберігання, яка відповідає конкретному хмарному провайдеру.
+- `PersistentVolumeClaim (PVC)` — це запит користувача на зберігання. Поди споживають ресурси вузлів, а PVC споживають ресурси PV. Модулі можуть запитувати певні рівні ресурсів (ЦП і пам'ять), рівень доступу (читання/запис), розмір тому. 
 
 7. [Health probes](yaml/app-readinessProbe.yaml)
 - Kubelet використовує `liveness` проби, щоб знати коли перезапустити контейнер. Деякі програми що працюють тривалий час з рештою переходять у неробочий стан з якого можуть вийти тільки шляхом перезапуску.  
@@ -1164,14 +1163,38 @@ Helm надає можливість керувати значеннями, що
 
 Команда, яка використовується для видалення релізу Helm, це `helm uninstall`.
 
-План: 
+### План практичної частини лекції: 
 - Зробимо helm intro
 - Розглянемо принципи та методи роботи helm cli
 - Розгортання системи gitops за допомогою Helm
 
 1. WORKSPACE. Підготовка робочого простору.  
-- Працюємо на [github codespace](https://github.com/codespaces)  
-- Встановлюємо Kubernetes k3d та додаємо новий кластер з мінімальними параметрами 
+- Працюємо на [github codespace](https://github.com/codespaces) 
+- Перейдемо в [репозиторій автора курсу](https://github.dev/den-vasyliev/go-demo-app) та створимо codespace з двома ядрами.
+![Codespace](.img/den-codespace.png)
+- Встановлюємо розширення Kubernetes k3d, kube-ps1, зміну оточення: 
+```sh
+$ git clone https://github.com/jonmosco/kube-ps1.git
+
+$ nano ~/.zshrc
+
+export PATH=$PATH:/home/codespace/.vs-kubernetes/tools/k3d
+source ~/kube-ps1/kube-ps1.sh
+PROMPT='$(kube_ps1)'$PROMPT
+alias k=kubectl 
+
+$ source ~/.zshrc
+```
+- Додаємо новий кластер з мінімальними параметрами 
+```sh
+$ k3d cluster create k3d-cluster-290 --servers 1 --agents 3 --kubeconfig-update-default
+
+$ k3d cluster list
+NAME              SERVERS   AGENTS   LOADBALANCER
+k3d-cluster-290   1/1       3/3      true
+
+```
+
 - Перевіримо доступи та готовність нод:  
 ```sh
 $ k version
@@ -1340,3 +1363,117 @@ $ kubectl -n default get secret argocd-initial-admin-secret -o jsonpath="{.data.
 -g-qAKKPJMdcOvok
 
 ```
+
+9. Розглянемо чарт мікросервісного демо проекту 
+- Поглянемо на вміст шаблонів `helm/Chart.yaml`: містить версії та додатковий опис пакету
+- Файл `helm/values.yaml` заповнений параметрами за замовчуванням, які можна контролювати за змінювати під час рантайму. 
+- Каталог `helm/charts` містить чарти залежностей 
+- Каталог `helm/templates` містить основні шаблони маніфестів для застосунків  
+
+10. Більш детально розглянемо шаблон маніфесту сервісу `helm/templates/api-svc.yaml` 
+```yaml
+# тут ми бачимо роботу з попередньо визначеними блоками helm: 
+{{- define "canary-weight" }}{{ if .Values.api.canary }}weight: {{.Values.api.canary}}{{ end }} {{- end }}
+{{- define "canary-header" }}{{ if .Values.api.header  }}headers:{{ end }} {{- end }}
+{{- define "canary-header-mode" }}{{ if .Values.api.header  }}x-mode: {{ .Values.api.header }}{{ end }} {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-api
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: api
+    version: {{ .Values.app.version }}
+  annotations:
+# приклад використання анотації Kubernetes, автоматичне налаштування шлюзу та реалізація canary deployment   
+    getambassador.io/config: |
+      ---
+      apiVersion: ambassador/v1
+      kind:  Mapping
+      name:  {{ .Release.Name }}-api-api
+      prefix: /api/
+      service: {{ .Release.Name }}-api     
+      {{include "canary-header" .}}
+        {{include "canary-header-mode" .}}
+      {{include "canary-weight" .}}
+```
+- три попередньо визначені блоки на початку файлу будуть додані функцією include за умовою визначення відповідних даних у файлі `helm/values.yaml`
+- Застосуємо команду `helm template` з довільним ім'ям `demo`, шляхом до локальної директорії з чартом `./helm`, та самого шаблона `-s templates/api-svc.yaml`  що буде оброблено командою для локального рендерингу шаблонів та згенеруємо маніфест цього сервісу з параметрами:
+
+```sh
+$ helm template demo ./helm -s templates/api-svc.yaml 
+---
+# Source: helm/templates/api-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-api
+  namespace: default
+  labels:
+    app: api
+    version: v4
+  annotations:
+    
+    getambassador.io/config: |
+      ---
+      apiVersion: ambassador/v1
+      kind:  Mapping
+      name:  demo-api-api
+      prefix: /api/
+      service: demo-api
+
+spec:
+  ports:
+  - name: http
+    port: 80
+    targetPort: 8080
+  selector:
+    app: demo-api
+```
+- Запустимо ту саму команду але з параметром виконання canary deployment-у:
+```sh
+$ helm template demo ./helm -s templates/api-svc.yaml --set api.canary=5 
+---
+# Source: helm/templates/api-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-api
+  namespace: default
+  labels:
+    app: api
+    version: v4
+  annotations:
+    
+    getambassador.io/config: |
+      ---
+      apiVersion: ambassador/v1
+      kind:  Mapping
+      name:  demo-api-api
+      prefix: /api/
+      service: demo-api
+      
+        
+      weight: 5
+       
+```
+- Додамо ще один параметр header з довільним текстовим значенням:
+```sh
+$ helm template demo ./helm -s templates/api-svc.yaml --set api.canary=5 --set api.header=ewcino3938534hoqsJJJ
+---
+# Source: helm/templates/api-svc.yaml
+    getambassador.io/config: |
+      ---
+      apiVersion: ambassador/v1
+      kind:  Mapping
+      name:  demo-api-api
+      prefix: /api/
+      service: demo-api
+      headers:
+        x-mode: ewcino3938534hoqsJJJ
+      weight: 5
+```
+- Отже що ми зробили. За замовчуванням трафік при розгортанні проекту розподілився 50 на 50%. Як тільки ми внесли значення 5% - тестова версія забрала на себе тільки 5% трафіку, а додавши секретний url:header ми забезпечили тестувальників адресою за якою вони будуть отримувати 100% трафіку нової версії застосунку. 
+
+![Helm config](.img/helm_temp.png) 
