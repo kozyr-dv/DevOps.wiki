@@ -7,3 +7,4 @@
 [SRE Competency Matrix (Лопата Компетенцій)](https://github.com/den-vasyliev/SRE-Competency-Matrix/blob/main/README.md)   
 [How Container Networking Works - Building a Linux Bridge Network From Scratch](https://labs.iximiuz.com/tutorials/container-networking-from-scratch)   
 [Start learning Kubernetes today](https://kubebyexample.com/)  
+[Gopher Academy Blog - Using Go Templates](https://blog.gopheracademy.com/advent-2017/using-go-templates/)  

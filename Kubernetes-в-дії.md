@@ -628,7 +628,8 @@ replicaset.apps/demo-6695d747b4   1         1         1       4m12s
 
 8. Скористуємось сервісом "прямо із коробки" та створимо сервіс типу `LoadBalancer` Команда `expose` приймає параметри тип сервісу `LoadBalancer`, зовнішній порт `80` та порт до якого адресується мережевий трафік для взаємодії з подом `8080`.    
 ```sh
-$ k expose deployment demo --port 80 --type LoadBalancer --target-port 8080 service/demo exposed
+$ k expose deployment demo --port 80 --type LoadBalancer --target-port 8080 
+service/demo exposed
 
 # cloud controller manager через google API-server створить зовнішній LoadBalancer, реальну IP адресу на налаштує cloud-маршрутизацію    
 $ k get svc -w
@@ -885,6 +886,9 @@ demo-2-85cb4d9bfb-qf6vk   1/1     Running       0          113m    demo-2   demo
 
 Тут проблема в імперативному підході, нові репліки подів не отримали мітку `run=demo`, тому що ми змінювали все вручну і deployment нічого не знає про ці зміни. Це дуже важливий момент в розумінні різниці підходів та мінусів в імперативних змінах інфраструктури. 
 
+### [Задача з налаштування моніторингового сервісу Uptime Robot](https://github.com/vit-um/DevOps/blob/main/Task8_UptimeRobot/README.md).
+
+
 ## Маніфести Kubernetes, YAML
 
 [YAML](https://www.cloudbees.com/blog/yaml-tutorial-everything-you-need-get-started) — Yet Another Markup Language, що з'явився на світ у 2001 році, являє собою мову серіалізації даних на основі `Unicode`. Акцент мови на даних, а не розмітці. По суті, YAML призначений для взаємодії з людиною і добре працює з сучасними мовами програмування.  
@@ -1084,3 +1088,244 @@ spec:
 - `schedule:` - планувальник, що дозволяє у форматі linux crontab запускати сервісні задачі. Наприклад ротацію токенів та сертифікатів. Відкладена обробка масиву даних, тощо.   
 
 ### Створення простого поду або StateFullSet
+
+## Пакетний менеджер Helm 
+
+[Helm](https://helm.sh/docs/intro/quickstart/) — популярний менеджер пакетів для Kubernetes, який спрощує розгортання та керування складними додатками на кластерах Kubernetes. Helm надає систему шаблонів, яка дозволяє визначати компоненти програми та їх залежності за допомогою формату, який
+називається charts. Якщо застосувати його в комплексі з системами автоматизації то можна реалізувати повний цикл декларативного розгортання проектів нв базі Kubernetes.    
+
+Можливості використання Helm для програм на кластері Kubernetes:
+- встановлення, 
+- оновлення,
+- відкату,
+- видалення . 
+
+[Chart](https://helm.sh/docs/topics/charts/#the-chart-file-structure) — це набір YAML-файлів, які визначають ресурси Kubernetes. Набір шаблонів та конфігураційних файлів для розгортання програми Kubernetes. Знаходяться вони на [ArtifactHUB.io](https://artifacthub.io/stats)
+
+Один Chart може бути використаним для розгортання чогось простого, наприклад [Redis](https://artifacthub.io/packages/helm/redis/redis) або невеликого проекту  
+
+![Redis Template](.img/redis_templ.png) 
+
+Або навпаки чогось дуже [складного](https://artifacthub.io/packages/helm/argo/argo-cd), наприклад повного стеку мікросервісів з http-серверами, БД, caches і так далі.   
+
+`Chart` створюється у вигляді файлів розміщених у визначеною структурою дерева каталогів. Вони можуть бути упакованими в tar архів та версіонуватись. 
+
+![Chart Tree](.img/chart_tree.png)  
+
+
+Helm має `вбудовану систему репозиторіїв`, яка дозволяє:  
+- ділитися чартами з іншими користувачами 
+- полегшує повторне використання
+- сприяє розповсюдженню програм і компонентів Kubernetes.
+
+[Репозиторії Helm](https://artifacthub.io/packages/search) використовуються для зберігання та розповсюдження Helm чартів, зазвичай розміщуються на вебсервері або хмарній платформі і доступ до них можна отримати за допомогою Helm CLI. Helm підтримує як публічні, так і приватні сховища, дозволяючи вам ділитися і поширювати чарти з іншими користувачами у вашій організації або спільнотою. 
+
+Є низка проектів що реалізує механізм `Helm-репозиторію`, наприклад [Chart Museum](https://github.com/helm/chartmuseum). 
+
+Після того, як створено Helm чарт, ви можете скористатися інструментом командного рядка helm, щоб встановити її на кластер Kubernetes. Helm прочитає та заповнить шаблони і створить необхідні ресурси Kubernetes на кластері.
+
+`Hooks` функція Helm що дозволяє визначати сценарії, що запускаються до або після встановлення або оновлення діаграми.
+
+Хуки можна використовувати для виконання таких завдань:  
+- Міграція бази даних або запуск програми.
+- Розгортання та керування складними програмами на Kubernetes, такими як бази даних, системи обміну повідомленнями та
+вебпрограми.  
+- Спрощення процесу розгортання мікросервісів та інших розподілених додатків.
+- Спільне та повторне використання компонентів і додатків Kubernetes різними командами та організаціями.
+- Автоматизація розгортання та управління додатками на кластерах Kubernetes. 
+
+`Helm` широко використовується у спільноті Kubernetes і **має велику та активну базу користувачів**. Він підтримується багатьма хмарними
+провайдерами і використовується багатьма організаціями для управління інфраструктурою Kubernetes.  
+
+`Helm` має **потужну екосистему плагінів і розширень**, які можна використовувати для розширення його функціональності:
+- плагіни для керування секретами, 
+- плагіни для розгортання додатків на декількох кластерах, 
+- інтеграції з інструментами безперервної інтеграції та розгортання (CI/CD).
+
+`Helm 3 (остання версія Helm)` отримала такі функції як:
+- спрощені залежності, 
+- поліпшені функції безпеки,  
+- підтримку Kubernetes RBAC (Role-based access control).
+
+Helm надає можливість керувати значеннями, що використовуються для налаштування діаграми, за допомогою аргументів командного рядка або YAML-файлів.
+
+`Values` використовуються для налаштування конфігурації Helm чартів. `Значення Helm` — це змінна, яку можна використовувати для налаштування поведінки чарту:
+- кількість реплік розгортання, 
+- номер порту сервісу,
+- namespaces Kubernetes.  
+
+*Значення визначаються в YAML-файлі і можуть бути передані helm під час розгортання.*
+
+Різниця між значенням Helm і параметром Helm полягає в тому, що значення Helm є значенням, яке задається для параметра Helm. Параметр Helm - це назва параметра, який може бути змінений користувачем. Наприклад, параметр Helm може називатися `image`, і його значенням за замовчуванням може бути `nginx`. Користувач може змінити значення цього параметра на інше, наприклад `my-image`. **Значення Helm є параметром за замовчуванням, в той час як параметр Helm є параметром, визначеним користувачем**.
+
+Команда, яка використовується для встановлення Helm-чарту, це `helm install`. 
+
+Команда, яка використовується для оновлення релізу Helm, це` helm upgrade`. 
+
+Команда, яка використовується для видалення релізу Helm, це `helm uninstall`.
+
+План: 
+- Зробимо helm intro
+- Розглянемо принципи та методи роботи helm cli
+- Розгортання системи gitops за допомогою Helm
+
+1. WORKSPACE. Підготовка робочого простору.  
+- Працюємо на [github codespace](https://github.com/codespaces)  
+- Встановлюємо Kubernetes k3d та додаємо новий кластер з мінімальними параметрами 
+- Перевіримо доступи та готовність нод:  
+```sh
+$ k version
+Client Version: v1.28.4
+Kustomize Version: v5.0.4-0.20230601165947-6ce0bf390ce3
+Server Version: v1.27.4+k3s1
+
+$ k get no
+NAME                              STATUS   ROLES                  AGE     VERSION
+k3d-k3d-cluster-go-app-agent-0    Ready    <none>                 3m46s   v1.27.4+k3s1
+k3d-k3d-cluster-go-app-agent-2    Ready    <none>                 3m46s   v1.27.4+k3s1
+k3d-k3d-cluster-go-app-agent-1    Ready    <none>                 3m45s   v1.27.4+k3s1
+k3d-k3d-cluster-go-app-server-0   Ready    control-plane,master   3m53s   v1.27.4+k3s1
+```
+- Для початку роботи нам потрібен `Helm-клієнт` який вже встановлено за замовчуванням в codespace. Перевіримо це:
+```sh
+$ helm version
+version.BuildInfo{Version:"v3.13.2", GitCommit:"2a2fb3b98829f1e0be6fb18af2f6599e0f4e8243", GitTreeState:"clean", GoVersion:"go1.20.10"}
+```
+- В [офіційному репозиторії](https://github.com/helm/helm/releases) ми можемо знайти збірки для інших систем та інструкції для інсталяцій. 
+
+2. Коли Chart інстальовано бібліотека Helm створює `Release` для відстеження цієї інсталяції.  
+`Release` - це екземпляр чарту, що працює в кластері Kubernetes. Один чарт може бути установлено багато разів в один й той самий кластер. Коли пакет встановлюється створюється новий реліз. 
+
+```sh
+$ helm repo add argo https://argoproj.github.io/argo-helm
+"argo" has been added to your repositories
+
+$ helm install my-argo-cd argo/argo-cd --version 5.51.6
+NAME: my-argo-cd
+LAST DEPLOYED: Mon Dec  4 00:33:33 2023
+NAMESPACE: default
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+# перевірити який пакет встановлено можна за допомогою команди 
+$ helm ls
+NAME            NAMESPACE       REVISION        UPDATED                                 STATUS          CHART           APP VERSION
+my-argo-cd      default         1               2023-12-04 00:33:33.239827884 +0000 UTC deployed        argo-cd-5.51.6  v2.9.3     
+# або цією з вказанням релізу:
+$ helm status my-argo-cd
+NAME: my-argo-cd
+LAST DEPLOYED: Mon Dec  4 00:33:33 2023
+NAMESPACE: default
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+NOTES:
+In order to access the server UI you have the following options:
+
+1. kubectl port-forward service/my-argo-cd-argocd-server -n default 8080:443
+
+    and then open the browser on http://localhost:8080 and accept the certificate
+
+2. enable ingress in the values file `server.ingress.enabled` and either
+      - Add the annotation for ssl passthrough: https://argo-cd.readthedocs.io/en/stable/operator-manual/ingress/#option-1-ssl-passthrough
+      - Set the `configs.params."server.insecure"` in the values file and terminate SSL at your ingress: https://argo-cd.readthedocs.io/en/stable/operator-manual/ingress/#option-2-multiple-ingress-objects-and-hosts
+
+```
+
+3. `Принцип роботи helm` полягає у наступному:
+- В каталозі `template` розміщуються файли шаблонів 
+- Коли Helm працює з чартом, він надсилає всі файли з каталогу через механізм рендерингу шаблонів 
+
+```sh
+$ helm template demo ./helm
+---
+# Source: helm/charts/nats/templates/pdb.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: demo-nats
+```
+- Потім він збирає результат цієї операції, а це вже регулярні yaml-маніфести 
+- Упорядковує їх та надсилає до Kubernetes API-server 
+- Файл `go-demo-app/helm/values.yaml` містить значення за замовчуванням для чартів  
+- Ці значення у `values.yaml` можуть бути замінені користувачем під час виконання команди helm за допомогою опції `set`
+
+4. Заглянемо в [Artifacthub](https://artifacthub.io/packages/helm/argo/argo-cd) на на прикладі розберемо проект `ArgoCD`  
+- Це GetOps проект що реалізує CD для Kubernetes 
+- В Templates можна побачити YAML-маніфести, але значення більшості з них містяться у **фігурних дужках** 
+- Саме так працюють `golang templates` або [шаблони go](https://blog.gopheracademy.com/advent-2017/using-go-templates/) - це потужний інструмент для налаштування текстового виводу незалежно від того чи Ви створюєте Web-сторінку чи маніфести. 
+- `Actions` в термінології golang представляють собою обчислення даних, функцію або цикл управління що відокремлюються символом подвійної дужки `{{ }}`, а інші фрагменти тексту залишаються без змін.  
+
+5. Перевіримо чи остання у нас версія репозиторію ArgoCD: 
+```sh
+$ helm repo update argo 
+Hang tight while we grab the latest from your chart repositories...
+...Successfully got an update from the "argo" chart repository
+Update Complete. ⎈Happy Helming!⎈
+```
+
+6. Перевіримо поди на кластері
+```sh
+$ k get po
+NAME                                                          READY   STATUS    RESTARTS   AGE
+my-argo-cd-argocd-redis-74fbc598cd-n2r7r                      1/1     Running   0          37m
+my-argo-cd-argocd-notifications-controller-9c47477b4-ftvw4    1/1     Running   0          37m
+my-argo-cd-argocd-applicationset-controller-5c556457b-8kn84   1/1     Running   0          37m
+my-argo-cd-argocd-dex-server-7b6b478dcb-r65l6                 1/1     Running   0          37m
+my-argo-cd-argocd-server-6584cb8449-bxjnf                     1/1     Running   0          37m
+my-argo-cd-argocd-repo-server-6f498cb4dd-5gqff                1/1     Running   0          37m
+my-argo-cd-argocd-application-controller-0                    1/1     Running   0          37m
+
+# бачимо що включений цілий список контейнерів та БД Redis
+```
+
+7. Повернемось до інструкції (команда status) та виконаємо переадресацію портів:
+```sh
+$ kubectl port-forward service/my-argo-cd-argocd-server -n default 8080:443&
+Forwarding from 127.0.0.1:8080 -> 8080
+Forwarding from [::1]:8080 -> 8080
+Handling connection for 8080
+```
+
+8. За наступник кроком інструкції отримаємо пароль доступу до інтерфейсу програми 
+```sh
+# наступна команда поверне список секретів у поточному namespace 
+$ k get secrets  
+NAME                               TYPE                 DATA   AGE
+argocd-notifications-secret        Opaque               0      57m
+sh.helm.release.v1.my-argo-cd.v1   helm.sh/release.v1   1      57m
+argocd-initial-admin-secret        Opaque               1      56m
+argocd-secret                      Opaque               5      57m
+
+$ k describe secrets argocd-initial-admin-secret
+Name:         argocd-initial-admin-secret
+Namespace:    default
+Labels:       <none>
+Annotations:  <none>
+
+Type:  Opaque
+
+Data
+====
+password:  16 bytes
+
+# отримаємо маніфест та знайдемо цей закодований пароль: 
+$ k get secrets argocd-initial-admin-secret -o yaml
+apiVersion: v1
+data:
+  password: LWctcUFLS1BKTWRjT3Zvaw==
+kind: Secret
+metadata:
+  creationTimestamp: "2023-12-04T00:34:18Z"
+  name: argocd-initial-admin-secret
+  namespace: default
+  resourceVersion: "4175"
+  uid: 08967033-cddb-453a-a482-ec1ef0823302
+type: Opaque
+
+# отже повна команда з інструкції вибирає з json-а пароль та робить розшифровку паролю  
+
+$ kubectl -n default get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
+-g-qAKKPJMdcOvok
+
+```
