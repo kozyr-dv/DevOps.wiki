@@ -966,7 +966,7 @@ spec:
     - secrets
     - jobs, cronjobs
     - services  
-2. Маніфест [поду](/yaml/app.yaml)
+2. Маніфест [поду](yaml/app.yaml)
 ```yaml
 apiVersion: v1 # версія API Kubernetes для створення об'єкту
 kind: Pod      # тип об'єкту
@@ -986,14 +986,14 @@ spec:         # Стан що ми визначаємо для об'єкту (д
 ```
 Формат специфікації відрізняється для кожного об'єкту та містить поля специфічні саме для цього об'єкту. 
 
-3. Специфікація [multi container pod](https://github.com/vit-um/go-demo-app/blob/master/yaml/app-multicontainer.yaml) включає список контейнерів  
+3. Специфікація [multi container pod](yaml/app-multicontainer.yaml) включає список контейнерів  
 - В даному випадку з двома зв'язаними контейнерами: `nginx` та `debian`  
 - Як бачимо вони використовують той самий storage `name: html` але монтують кожен свою директорію `mountPath:`  
 - `emptyDir: {}` - спеціальний тип директорії, що надається поду на час виконання   
 - Контейнер `nginx` читає дані зі своєї директорії `/usr/share/nginx/html`  
 - Контейнер з `debian` пише дані `date >> /html/index.html;`, готуючи динамічний контент для web-серверу  
 
-4. Специфікація [Data inject](https://github.com/vit-um/go-demo-app/blob/master/yaml/app-volumeMounts.yaml)  
+4. Специфікація [Data inject](yaml/app-volumeMounts.yaml)  
 - Включає точки монтування `volumeMounts:` та самі `volumes:`
 - Один под може використовувати будь яку кількість [типів томів](https://kubernetes.io/docs/concepts/storage/volumes/) одночасно:   
 - [Ефемерні типи томів або ephemeral volumes](https://www.airplane.dev/blog/kubernetes-ephemeral-storage) існують протягом терміну життя поду: 
@@ -1051,12 +1051,12 @@ spec:
   restartPolicy: Never
 ``` 
 
-6. [Постійний том](https://github.com/vit-um/go-demo-app/blob/master/yaml/app-pv.yaml) `pv` або `pvc`
+6. [Постійний том](yaml/app-pv.yaml) `pv` або `pvc`
 - Постійний том в сховищі - це частина сховища в кластері, яка виділена адміністратором або динамічно за допомогою `storageClass`
 Цей об’єкт API фіксує деталі реалізації сховища та робить їх прозорими для користувача, будь то NFS, iSCSI або система зберігання, яка відповідає конкретному хмарному провайдеру.
 - `PersistentVolumeClaim (PVC)` — це запит користувача на зберігання. Поди споживають ресурси вузлів, а PVC споживають ресурси PV. Модулі можуть запитувати певні рівні ресурсів (ЦП і пам’ять), рівень доступу (читання/запис), розмір тому. 
 
-7. [Health probes](https://github.com/vit-um/go-demo-app/blob/master/yaml/app-readinessProbe.yaml)
+7. [Health probes](yaml/app-readinessProbe.yaml)
 - Kubelet використовує `liveness` проби, щоб знати коли перезапустити контейнер. Деякі програми що працюють тривалий час з рештою переходять у неробочий стан з якого можуть вийти тільки шляхом перезапуску.  
 ```yaml
      livenessProbe:
@@ -1076,7 +1076,7 @@ spec:
 - масштабування scaling 
 - селектор для нижчерівневих ресурсів та шаблону поду, який включає специфікацію за яку відповідає деплоймент 
 
-9. Маніфест короткострокових (short time running) процесів або [jobs](https://github.com/vit-um/go-demo-app/blob/master/yaml/app-job.yaml)
+9. Маніфест короткострокових (short time running) процесів або [jobs](yaml/app-job.yaml)
 
 В наданому прикладі (модель для навчання) маніфесту специфікація включає:  
 - монтування `volumes:` для вхідних та вихідних даних 
@@ -1084,7 +1084,7 @@ spec:
 - `command:` для основного контейнеру надає можливість запускати процеси з різними опціями
 - етапи життєвого циклу `lifecycle:` контролюють `postStart:` та `preStop:` події.
 
-10. Маніфест об'єкту [cronjob](https://github.com/vit-um/go-demo-app/blob/master/yaml/app-cronjob.yaml) надає додаткові параметри запуску об'єкту записані у секції `jobTemplate:`  
+10. Маніфест об'єкту [cronjob](yaml/app-cronjob.yaml) надає додаткові параметри запуску об'єкту записані у секції `jobTemplate:`  
 - `schedule:` - планувальник, що дозволяє у форматі linux crontab запускати сервісні задачі. Наприклад ротацію токенів та сертифікатів. Відкладена обробка масиву даних, тощо.   
 
 ### Створення простого поду або StateFullSet
