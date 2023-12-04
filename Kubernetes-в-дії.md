@@ -1477,3 +1477,164 @@ $ helm template demo ./helm -s templates/api-svc.yaml --set api.canary=5 --set a
 - Отже що ми зробили. За замовчуванням трафік при розгортанні проекту розподілився 50 на 50%. Як тільки ми внесли значення 5% - тестова версія забрала на себе тільки 5% трафіку, а додавши секретний url:header ми забезпечили тестувальників адресою за якою вони будуть отримувати 100% трафіку нової версії застосунку. 
 
 ![Helm config](.img/helm_temp.png) 
+
+## Coding Session. Helm
+1. Заходимо в браузері в репозиторій нашого застосунку `kbot`, та надимаємо точку на клавіатурі для створення `codespace`
+2. Налаштовуємо робоче середовище [за першим розділом цієї книги](Налаштування-середовища-розробки)
+3. Для автоматичного розгортання системою CI/CD нашого застосунку створимо helm пакет:
+```sh
+$ helm create -h 
+# команда приймає параметром ім'я пакета, так буде називатись створена командою тека в корні проекту 
+$ helm create helm
+Creating helm
+```
+Створена директорія буде автоматично заповнена прикладами шаблонів для зміни та налаштування.
+
+4. Залишимо у файлі values.yaml тільки ту частину шаблона що стосується іміджу:  
+```yaml
+replicaCount: 1
+
+image:
+  # вказуємо поточку назву докер хаб акаунту де зберігаються іміджі  
+  repository: umanetsvitaliy
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: "v1.1.1-33f8b7e"
+```
+
+```sh
+echo $(git describe --tags --abbrev=0)-$(git rev-parse --short HEAD)
+v1.1.1-33f8b7e
+```
+5. Не потрібні шаблони файлів видаляємо, та роздивимось шаблон деплойменту
+```sh
+$ rm hpa.yaml 
+$ rm ingress.yaml 
+$ rm service*
+```
+- Як бачимо в шаблоні ім'я контейнеру вже запрограмовано на значення з файлу `values.yaml` а також дефолтне значення на версію із файлу `Chart.yaml` 
+```yaml
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+```
+- Додамо в налаштування змінної середовища, яка буде посилатися на значення з secret з ім'ям `kbot` та ключем `token` 
+```yaml
+          env:
+          - name: TELE_TOKEN
+            valueFrom:
+              secretKeyRef:
+                key: token
+                name: kbot
+```
+- Запрограмуємо щоб ці значення брались з файлу `values.yaml`
+```yaml
+          env:
+          - name: {{ .Values.secret.env }}
+            valueFrom:
+              secretKeyRef:
+                key: {{ .Values.secret.key }}
+                name: {{ .Values.secret.name }}
+```
+- Додамо ці значення у файл  `values.yaml`
+```yaml
+secret:
+  name: "kbot"
+  env: "TELE_TOKEN"
+  key: "token"
+```
+6. Це були базові налаштування. Внесемо спеціальну конфігурацію для контейнеру.  
+- Наприклад ми можемо додати доступ через `volumeMounts:` до спеціального пристрою `/dev/mem`, що знаходиться на вузлі де розгорнуто контейнер   
+```yaml
+# додамо секцію 
+      volumes:
+      - hostPath:
+          path: /dev/mem
+          type: ""
+        name: dev-mem
+
+
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+
+
+          volumeMounts:
+          - mountPath: /dev/mem
+            name: dev-mem
+```
+- Додамо альтернативний DNS до якого буде звертатись наш сервер перед тим як звернутись NS Kubernetes  
+```yaml
+      dnsConfig:
+        nameservers:
+          - 1.1.1.1
+```
+
+7. За допомогою наступної команди перевіримо на помилки нашу конфігурацію:
+```sh
+$ helm lint ./helm
+==> Linting ./helm
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+```
+
+8. Згенеруємо результуючий файл та перевіримо що у нас вийшло:
+```sh
+ $ helm template kbot ./helm
+---
+# Source: helm/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kbot-helm
+  labels:
+    helm.sh/chart: helm-0.1.0
+    app.kubernetes.io/name: helm
+    app.kubernetes.io/instance: kbot
+    app.kubernetes.io/version: "1.16.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: helm
+      app.kubernetes.io/instance: kbot
+  template:
+    metadata:
+      labels:
+        helm.sh/chart: helm-0.1.0
+        app.kubernetes.io/name: helm
+        app.kubernetes.io/instance: kbot
+        app.kubernetes.io/version: "1.16.0"
+        app.kubernetes.io/managed-by: Helm
+    spec:
+      dnsConfig:
+        nameservers:
+          - 1.1.1.1
+      securityContext:
+        null
+      volumes:
+      - hostPath:
+          path: /dev/mem
+          type: ""
+        name: dev-mem
+      containers:
+        - name: helm
+          securityContext:
+            privileged: true
+          volumeMounts:
+          - mountPath: /dev/mem
+            name: dev-mem
+          image: "umanetsvitaliy:v1.1.1-33f8b7e"
+          env:
+          - name: TELE_TOKEN
+            valueFrom:
+              secretKeyRef:
+                key: token
+                name: kbot
+```
+9. Робимо коміт та тег `v.1.1.2` для наших змін у коді  
+
