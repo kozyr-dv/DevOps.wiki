@@ -958,7 +958,7 @@ spec:
 `kubectl create` містить список із двадцяти шести об'єктів, але сюрприз, усіх, крім простого поду.  
 
 ### Розглянемо структуру маніфестів, зберемо в пакет Helm та будемо готувати основу для CI/CD 
-1. Почнемо з [демо репозиторію](https://github.com/vit-um/go-demo-app) з прикладами маніфестів, зібраних для вивчення базових ресурсів:  
+1. Почнемо з [демо репозиторію](/yaml) з прикладами маніфестів, зібраних для вивчення базових ресурсів:  
     - liveness та readiness probe
     - inject даних у контейнер
     - монтування
@@ -966,7 +966,7 @@ spec:
     - secrets
     - jobs, cronjobs
     - services  
-2. Маніфест [поду](https://github.com/vit-um/go-demo-app/blob/master/yaml/app.yaml)
+2. Маніфест [поду](/yaml/app.yaml)
 ```yaml
 apiVersion: v1 # версія API Kubernetes для створення об'єкту
 kind: Pod      # тип об'єкту
@@ -1277,6 +1277,17 @@ my-argo-cd-argocd-repo-server-6f498cb4dd-5gqff                1/1     Running   
 my-argo-cd-argocd-application-controller-0                    1/1     Running   0          37m
 
 # бачимо що включений цілий список контейнерів та БД Redis
+
+# оберемо потрібний NAMESPACE: default
+$ k get ns
+NAME              STATUS   AGE
+default           Active   11h
+kube-system       Active   11h
+kube-public       Active   11h
+kube-node-lease   Active   11h
+
+$ k config set-context --current --namespace default   
+
 ```
 
 7. Повернемось до інструкції (команда status) та виконаємо переадресацію портів:
