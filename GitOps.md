@@ -53,14 +53,14 @@ Flagger реалізує підхід Canary Deployment на основі авт
 
 ![Azure](.img/azure_ops.png) 
 
-## CICD — основа DevOps
+## CI/CD — основа DevOps
 
 Основним завданням `Pipeline` є автоматизація процесу розгортання програмного забезпечення. Pipeline може бути написаний: 
 - розробниками, 
 - DevOps-інженерами 
 - спеціалістами з автоматизації тестування — QA.
 
-**Під час інтерв'ю на позицію DevOps-інженера можуть запитувати** про знання процесу CI/CD, термінологію, інструменти, які використовують в Pipeline, а також про реалізацію інших DevOps-процесів, на зразок, навести приклад повного циклу CI/CD додатку від білда до запуску. У CI/CD існує багато термінів, які варто знати:
+**Під час інтерв'ю на позицію DevOps-інженера можуть запитувати** про знання процесу CI/CD, термінологію, інструменти, які використовують в Pipeline, а також про реалізацію інших DevOps-процесів, на зразок, навести приклад повного циклу CI/CD додатку від білду до запуску. У CI/CD існує багато термінів, які варто знати:
 - `Continuous Integration` (постійна інтеграція), 
 - `Continuous Delivery` (постійне доставляння), 
 - `Continuous Deployment`(постійне розгортання)
@@ -248,4 +248,315 @@ jobs:
     - У наступному Step відбувається збірка та пуш Docker-контейнера до Docker Hub.
 2. У CD Job виконується дія для розгортання контейнера на хмарному сервісі. У Steps встановлюються залежності, виконується розгортання на сервісі.  
 3. Після успішного розгортання контейнера можна виконати тригери для запуску Deploy системи, яка автоматично розгортатиме оновлений контейнер.
+
+
+## Jenkins — мультитул для DevOps
+
+`Jenkins` є однією з найпопулярніших систем автоматизації розробки програмного забезпечення. Вона збільшує ефективність та швидкість розробки та забезпечує:
+- автоматизацію процесу збирання, 
+- тестування та розгортання програмного забезпечення.
+
+**Функції Jenkins для автоматизації цих же завдань:**
+- конвеєри, 
+- завдання,
+- агенти.
+
+Jenkins можна *інтегрувати* з широким спектром інструментів і технологій, включаючи GitOps —
+методологією, що базується на Git. Це дозволяє автоматизувати процеси розгортання та управління інфраструктурою, що є важливим для ефективної розробки та доставляння програмного забезпечення.
+
+Jenkins також надає можливість *запускати скрипти* на основі різноманітних подій, наприклад, зміни в репозиторії чи запуск розкладу. 
+
+Для цього можна використовувати `Jenkins Pipeline` — скрипт, що виконує різноманітні завдання в Jenkins. 
+
+Існують два типи Pipeline: `Declarative та Scripted`, які дозволяють визначити послідовність команд,
+що повинні бути виконані. Завдання описуються мовою на основі `groovy`, а конфігурація як код схожа на маніфести yaml
+
+![Jenkins](.img/Jenkins.png) 
+
+`Jenkins Job` — це завдання, яке можна виконати в Jenkins. В ньому можна визначити команди, що повинні бути виконані та їх послідовність. Маємо три основні типи формату Job:
+- jenk_type_job (універсальна задача)
+- Pipeline (workflow - найчастіший варіант)
+- Multibranch Pipeline (це коли один шаблон Pipeline може виконуватись для різних гілок репозиторію)
+
+![enkins](.img/jenk_type_job.png)  
+
+
+Для виконання `команд в Job` можна використовувати `агентів Jenkins` — вузлів, на яких можуть виконуватись команди. 
+
+Існують різні види агентів, включаючи агентів на основі Docker та Codespaces, які забезпечують більш гнучкий підхід до автоматизації процесу розробки програмного забезпечення.
+
+`Параметризована збірка` — це Job, який може приймати параметри від користувача та виконувати команди з використанням цих параметрів.
+
+`Jenkins плагіни` — це розширення, які дозволяють додати нові можливості. Для управління плагінами в Jenkins існує процес встановлення, оновлення та видалення плагінів. Плагіни можна встановлювати з центрального репозиторію плагінів або з локальних репозиторіїв, що дозволяє забезпечити більш
+гнучкий підхід до налаштування Jenkins. 
+
+`Jenkins і GitOps` — це два інструменти, які часто використовуються разом при розробці програмного забезпечення, але вони мають різні цілі та функції.
+
+`GitOps` — це методологія управління інфраструктурою за допомогою Git. В її основі лежить ідея, що вся інфраструктура повинна бути версифікована в Git'і, включаючи конфігураційні файли, скрипти та інші
+ресурси. Робочий процес GitOps передбачає внесення змін до інфраструктури шляхом внесення змін до Git, а потім використання інструментів автоматизації для застосування цих змін до інфраструктури.
+
+`Jenkins` можна використовувати для автоматизації створення, тестування та розгортання програмного забезпечення, а GitOps - для управління інфраструктурою, на якій розгортається програмне забезпечення.
+Використовуючи Jenkins та GitOps разом, розробники можуть створити високоавтоматизований та ефективний робочий процес розробки програмного забезпечення.
+
+1. Встановлення Jenkins
+Зазвичай під Jenkins виділяють окремий сервер з java машиною, або запускають в контейнері. Нашим варіантом встановлення буде встановлення helm пакету на Kubernetes:
+```sh
+$ helm repo add jenkins https://charts.jenkins.io
+"jenkins" has been added to your repositories
+
+$ helm repo update
+
+$ helm install jenkins jenkins/jenkins
+NAME: jenkins
+LAST DEPLOYED: Sun Dec 10 17:43:58 2023
+NAMESPACE: default
+STATUS: deployed
+REVISION: 1
+NOTES:
+1. Get your 'admin' user password by running:
+  kubectl exec --namespace default -it svc/jenkins -c jenkins -- /bin/cat /run/secrets/additional/chart-admin-password && echo
+2. Get the Jenkins URL to visit by running these commands in the same shell:
+  echo http://127.0.0.1:8080
+  kubectl --namespace default port-forward svc/jenkins 8080:8080
+
+3. Login with the password from step 1 and the username: admin
+4. Configure security realm and authorization strategy
+5. Use Jenkins Configuration as Code by specifying configScripts in your values.yaml file, see documentation: http://127.0.0.1:8080/configuration-as-code and examples: https://github.com/jenkinsci/configuration-as-code-plugin/tree/master/demos
+
+For more information on running Jenkins on Kubernetes, visit:
+https://cloud.google.com/solutions/jenkins-on-container-engine
+
+For more information about Jenkins Configuration as Code, visit:
+https://jenkins.io/projects/jcasc/
+```
+2. Це буде StateFullSet та MultiContainerPod, який місить в собі контейнери: jenkins, config-reload, config-reload-init для налаштування конфігурації   
+
+```sh
+$ k get po
+NAME        READY   STATUS    RESTARTS   AGE
+jenkins-0   2/2     Running   0          2m42s
+
+$ k logs jenkins-0 
+Defaulted container "jenkins" out of: jenkins, config-reload, config-reload-init (init), init (init)
+Running from: /usr/share/jenkins/jenkins.war
+```
+
+3. Отримаємо пароль та переадресацію портів:
+```sh
+$ kubectl exec --namespace default -it svc/jenkins -c jenkins -- /bin/cat /run/secrets/additional/chart-admin-password && echo
+IqDYh0bWV2dgxaEcAYMWvH
+```
+
+4. Розглянемо приклад універсальної джоби (jenk_type_job). Де за необхідністю визначається джерело коду, налаштовуємо тригери, Build Environment та зробимо один Build Steps, що запусте команду в оболонці (Execute shell):
+```sh
+echo "Job 1"
+```
+- Збережемо та запустимо Job1 кнопкою "Build Now"
+- Нижче виконання джоби відображається в реальному часі.
+- В основному меню, внизу "Статус виконавців побудов" встановимо шестернею кількість виконавців "1". Лейби використовуються щоб визначити на якому саме агенті запускати джоби. 
+
+![Number of executors](.img/num_executors.png)  
+
+- Перейдемо до меню першого білду, він буде зеленого кольору со статусом завершено успішно, та матиме наступний консольний вивід:
+
+```
+Started by user Jenkins Admin
+Running as SYSTEM
+Agent default-vmd2s is provisioned from template default
+---
+apiVersion: "v1"
+kind: "Pod"
+
+Building remotely on default-vmd2s (jenkins-jenkins-agent) in workspace /home/jenkins/agent/workspace/Job1
+[Job1] $ /bin/sh -xe /tmp/jenkins3317144917135290953.sh
++ echo Job 1
+Job 1
+Finished: SUCCESS
+```
+
+5. Зробимо Job 2 з використанням git-репозиторію як джерела коду.  
+- Вкажемо адресу https://github.com/vit-um/kbot та в тому ж вікні змінимо гілку на `develop`
+
+![Job2](.img/job2.png) 
+
+- Збережемо, запустимо та проаналізуємо код виконання:  
+```
+Started by user Jenkins Admin
+Running as SYSTEM
+Building in workspace /var/jenkins_home/workspace/Job2
+The recommended git tool is: NONE
+No credentials specified
+Cloning the remote Git repository
+Cloning repository https://github.com/vit-um/kbot
+ > git init /var/jenkins_home/workspace/Job2 # timeout=10
+Fetching upstream changes from https://github.com/vit-um/kbot
+ > git --version # timeout=10
+ > git --version # 'git version 2.39.2'
+ > git fetch --tags --force --progress -- https://github.com/vit-um/kbot +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git config remote.origin.url https://github.com/vit-um/kbot # timeout=10
+ > git config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/* # timeout=10
+Avoid second fetch
+ > git rev-parse refs/remotes/origin/develop^{commit} # timeout=10
+Checking out Revision 80e32f1c3ad1df876276ed1712b936b2c5639ea9 (refs/remotes/origin/develop)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 80e32f1c3ad1df876276ed1712b936b2c5639ea9 # timeout=10
+Commit message: "update version v1.3.0-c9bf7ee"
+First time build. Skipping changelog.
+Finished: SUCCESS
+``` 
+6. Комплексний підхід забезпечує Pipeline
+- Зробимо Job3 цього типу.
+- В інтерфейсі з'явився блок Pipeline з опцією визначення коду прямо в джобі, або з окремого репозиторію:
+
+![Jib3](.img/job3.png) 
+- структура файлу досить проста, див в коді вище 
+- створимо простий Pipeline для репозиторію kbot. Зауважте, що який саме репозиторій використовувати ми вказуємо не в налаштуванні джоби, а саме у pipeline.
+
+```groovy
+pipeline {
+    agent any
+
+    environment {
+        REPO = 'https://github.com/vit-um/kbot'
+        BRANCH = 'main'
+    }
+
+    stages {
+
+        stage('clone') {
+            steps {
+                echo 'Clone Repository'
+                git branch: "${BRANCH}", url: "${REPO}"
+            }
+        }
+
+        stage('test') {
+            steps {
+                echo 'Testing started'
+                sh "make test"
+            }
+        }
+
+        stage('build') {
+            steps {
+                echo "Building binary started"
+                sh "make build"
+            }
+        }
+
+        stage('image') {
+            steps {
+                echo "Building image started"
+                sh "make image"
+            }
+        }
+
+        stage('login to GHCR') {
+            steps {
+                sh "echo $GITHUB_TOKEN_PSW | docker login ghcr.io -u $GITHUB_TOKEN_USR --password-stdin"
+            }
+        }
+        
+        stage('push image') {
+            steps {
+              sh "make push"
+            }
+        } 
+    }
+}
+```
+- після запуску бачимо помилку в логах, яка означає, що в нашому агенті не встановлені потрібні команди. 
+```
++ make test
+/home/jenkins/agent/workspace/Job3@tmp/durable-22f28cde/script.sh: 1: make: not found
+```
+- підключимо наш codespace-сервер в якості агента на якому встановлені всі потрібні команди для виконання job3. Для чого переходимо за шляхом `Dashboard`->`Nodes`->`New node`
+
+![Job3_node](.img/Job3_node.png)  
+![New node](.img/New_node0.png)
+- Далі нам потрібно буде обрати метод підключення агенту через SSH сервер, але такого пункту немає. Потрібно встановити плагін `SSH Build Agents`. 
+- Знайдемо потрібну адресу вузла на якому запущено контейнер:
+```sh
+$ ip a
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
+    link/ether 00:0d:3a:2e:47:18 brd ff:ff:ff:ff:ff:ff
+    inet 172.16.5.4/24 metric 100 brd 172.16.5.255 scope global eth0
+       valid_lft forever preferred_lft forever
+    inet6 fe80::20d:3aff:fe2e:4718/64 scope link 
+       valid_lft forever preferred_lft forever
+
+$ ssh 172.16.5.4
+ssh: connect to host 172.16.5.4 port 22: Connection refused
+
+# перевіримо налаштування сервера sshd_config
+$ cat /etc/ssh/sshd_config
+Include /etc/ssh/sshd_config.d/*.conf
+
+Port 2222
+
+$ ssh 172.16.5.4 -p 2222
+ssh 172.16.5.4 -p 2222
+The authenticity of host '[172.16.5.4]:2222 ([172.16.5.4]:2222)' can't be established.
+```  
+- Згенеруємо ключі доступу
+```sh
+$ ssh-keygen
+$ cat ~/.ssh/id_rsa.pub
+```
+- Публічний ключ додамо до файлу authorized_keys та перевіримо доступ:
+```sh
+$ cat >>~/.ssh/authorized_keys
+$ ssh 172.16.5.4 -p 2222
+Welcome to Ubuntu 20.04.6 LTS (GNU/Linux 6.2.0-1016-azure x86_64)
+```
+- Додамо отримані параметри до Jenkins. Нам потрібні будуть IP, порт та приватний ключ.
+```sh
+$ cat ~/.ssh/id_rsa
+```
+- У  Jenkins є своя система зберігання чутливої інформації. На етапі push ми використаємо нотацію докер плагіну та посилання на вбудований secret storage Jenkins-у.  Додамо її: Credentials +ADD
+
+![Credentials](.img/Credentials.png) 
+
+- Виключимо вбудований сервер задавши параметр Number of executors = 0
+
+- Запустимо ще раз джобу та побачимо в логах помилку:`‘github host’ is offline`. 
+- Перевіримо статус хоста, найчастіша помилка в логах: "SSH Connection failed with IOException"
+- Здогадуємось що проблема в опції `Host Key Verification Strategy` та виключаємо її бо хосту є довіра.
+- Запустимо знову задачу та отримаємо в логах якусь дивну помилку:
+```
+Also:   org.jenkinsci.plugins.workflow.actions.ErrorAction$ErrorId: 13e9dac5-d796-4630-b91b-63575bd8e7cb
+Finished: FAILURE
+```
+- Припустимо що це проблема отримання credentials до DockerHub та підемо за шляхом `Dashboard` ->` Manage Jenkins` -> `Credentials System` -> `Global credentials (unrestricted)` де додамо до system storage верхньої таблиці запис доступний для всіх джобів. 
+
+![GHCR_passw](.img/GHCR_passw.png)  
+
+- Перезапустимо задачу.
+
+7. [How to Push an Image to GitHub Container Registry Using Jenkins](https://www.youtube.com/watch?v=HTou7pGnS0Y)
+
+8. Встановлення плагінів, тут все інтуітивно зрозуміло:
+
+![Jenkins plugin](.img/j_plugin.png)   
+
+9. Контрольні запитання
+- Як краще візуалізувати CI/CD пайплайни у Jenkins? 
+
+Кращим способом візуалізації CI/CD пайплайнів у Jenkins є використання плагіна BlueOcean. BlueOcean надає сучасний та інтуїтивно зрозумілий інтерфейс для візуалізації та керування пайплайнами. 
+ 
+Щоб використовувати BlueOcean, вам потрібно встановити та активувати цей плагін у вашому Jenkins. 
+ 
+Після активації плагіна BlueOcean, ви зможете переглядати свої CI/CD пайплайни у вигляді графіків та діаграм, що допомагає вам легко спостерігати за процесом виконання, виявляти проблеми та аналізувати результати. 
+
+- Яка роль агента Jenkins у розподіленому середовищі збірки?
+
+Агент Jenkins - це програма, яка працює на окремому комп'ютері та виконує завдання збірки, призначені для нього майстром Jenkins. Це дозволяє розподілити навантаження на кілька комп'ютерів, що може значно підвищити продуктивність збірки. 
+
+Агенти Jenkins є вузлами, на яких виконуються фактичні кроки збірки, такі як клонування репозиторію, компіляція коду, запуск тестів тощо. 
+ 
+Розподілення завдань збірки на агентів дозволяє розподілити навантаження та прискорити процес збирання, особливо у випадку великих та складних проектів. Крім того, агенти можуть бути розташовані на різних фізичних або віртуальних машинах, що дозволяє розгортати збірку на різних платформах або середовищах. 
+
+- Як у GitOps зазвичай застосовуються зміни до бажаного стану?  
+
+У GitOps зміни до бажаного стану зазвичай застосовуються шляхом надіслання pull-request до Git-репозиторію, який містить оновлення для конфігурації системи. Цей pull-request потім рецензується та приймається, після чого інструмент GitOps автоматично застосовує зміни до запущеної системи.
 
