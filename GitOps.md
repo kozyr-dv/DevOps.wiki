@@ -517,11 +517,10 @@ $ cat ~/.ssh/id_rsa
 
 ![Credentials](.img/Credentials.png) 
 
-- Виключимо вбудований сервер задавши параметр Number of executors = 0
-
+- Виключимо вбудований сервер задавши параметр Number of executors = 0  
 - Запустимо ще раз джобу та побачимо в логах помилку:`‘github host’ is offline`. 
 - Перевіримо статус хоста, найчастіша помилка в логах: "SSH Connection failed with IOException"
-- Здогадуємось що проблема в опції `Host Key Verification Strategy` та виключаємо її бо хосту є довіра.
+- Здогадуємось що проблема в опції `Host Key Verification Strategy` та виключаємо її бо хосту є довіра.  
 - Запустимо знову задачу та отримаємо в логах якусь дивну помилку:
 ```
 Also:   org.jenkinsci.plugins.workflow.actions.ErrorAction$ErrorId: 13e9dac5-d796-4630-b91b-63575bd8e7cb
@@ -533,13 +532,11 @@ Finished: FAILURE
 
 - Перезапустимо задачу.
 
-7. [How to Push an Image to GitHub Container Registry Using Jenkins](https://www.youtube.com/watch?v=HTou7pGnS0Y)
-
-8. Встановлення плагінів, тут все інтуітивно зрозуміло:
+7. Встановлення плагінів, тут все інтуітивно зрозуміло:
 
 ![Jenkins plugin](.img/j_plugin.png)   
 
-9. Контрольні запитання
+### Контрольні запитання
 - Як краще візуалізувати CI/CD пайплайни у Jenkins? 
 
 Кращим способом візуалізації CI/CD пайплайнів у Jenkins є використання плагіна BlueOcean. BlueOcean надає сучасний та інтуїтивно зрозумілий інтерфейс для візуалізації та керування пайплайнами. 
@@ -559,4 +556,364 @@ Finished: FAILURE
 - Як у GitOps зазвичай застосовуються зміни до бажаного стану?  
 
 У GitOps зміни до бажаного стану зазвичай застосовуються шляхом надіслання pull-request до Git-репозиторію, який містить оновлення для конфігурації системи. Цей pull-request потім рецензується та приймається, після чого інструмент GitOps автоматично застосовує зміни до запущеної системи.
+
+### Додаткові матеріали 
+
+1.  Лабораторна робота [Continuous Delivery with Jenkins in Kubernetes Engine](https://www.cloudskillsboost.google/focuses/1104?parent=catalog)
+
+- Дізнаємось назву активного акаунта та проекту:
+```sh
+$ gcloud auth list
+Credentialed Accounts
+
+ACTIVE: *
+ACCOUNT: umanetsvitaliy@gmail.com
+
+To set the active account, run:
+    $ gcloud config set account `ACCOUNT`
+
+$ gcloud config list project
+[core]
+project = vit-um
+
+Your active configuration is: [cloudshell-32054]
+```
+- Копіюємо приклад проекту в локальну директорію
+```sh
+$ gsutil cp gs://spls/gsp051/continuous-deployment-on-kubernetes.zip .
+Copying gs://spls/gsp051/continuous-deployment-on-kubernetes.zip...
+- [1 files][  3.3 MiB/  3.3 MiB]                                                
+Operation completed over 1 objects/3.3 MiB.
+$ unzip continuous-deployment-on-kubernetes.zip
+$ cd continuous-deployment-on-kubernetes
+```
+- Ця команда встановить зону обчислювальних ресурсів в  europe-central2 , що відповідає центральній Європі в Google Cloud. Після встановлення зони, ви можете використовувати інші команди  gcloud  для створення та керування ресурсами в цій зоні.
+```sh
+$ gcloud compute zones list
+NAME: europe-central2-a
+REGION: europe-central2
+STATUS: UP
+
+$ gcloud config set compute/zone europe-central2-a
+Updated property [compute/zone].
+```
+- Створюємо контейнер в Kubernetes:
+```sh
+$ gcloud container clusters create jenkins-cd \
+--num-nodes 2 \
+--machine-type e2-standard-2 \
+--scopes "https://www.googleapis.com/auth/source.read_write,cloud-platform"
+
+$ gcloud container clusters list
+NAME: jenkins-cd
+LOCATION: europe-central2-a
+MASTER_VERSION: 1.27.3-gke.100
+MASTER_IP: 34.116.165.24
+MACHINE_TYPE: e2-standard-2
+NODE_VERSION: 1.27.3-gke.100
+NUM_NODES: 2
+STATUS: RUNNING
+```
+
+- Тепер отримаємо облікові дані для свого кластера:
+```sh
+$ gcloud container clusters get-credentials jenkins-cd
+Fetching cluster endpoint and auth data.
+kubeconfig entry generated for jenkins-cd.
+
+$ kubectl cluster-info
+Kubernetes control plane is running at https://34.116.165.24
+GLBCDefaultBackend is running at https://34.116.165.24/api/v1/namespaces/kube-system/services/default-http-backend:http/proxy
+KubeDNS is running at https://34.116.165.24/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy
+Metrics-server is running at https://34.116.165.24/api/v1/namespaces/kube-system/services/https:metrics-server:/proxy
+```
+
+- Встановимо Helm з додаванням repo:
+```sh
+$ helm repo add jenkins https://charts.jenkins.io
+"jenkins" has been added to your repositories
+
+$ helm repo update
+```
+
+- Configure and Install Jenkins. Попередня конфігурація Jenkins задана в файлі `/home/umanetsvitaliy/continuous-deployment-on-kubernetes/jenkins/values.yaml` та передбачає встановлення наступних плагінів: 
+
+Kubernetes:latest
+Workflow-multibranch:latest
+Git:latest
+Configuration-as-code:latest
+Google-oauth-plugin:latest
+Google-source-plugin:latest
+Google-storage-plugin:latest
+
+```sh
+$ helm install cd jenkins/jenkins -f jenkins/values.yaml --wait
+NAME: cd
+LAST DEPLOYED: Mon Dec 11 14:30:01 2023
+NAMESPACE: default
+STATUS: deployed
+REVISION: 1
+NOTES:
+1. Get your 'admin' user password by running:
+  kubectl exec --namespace default -it svc/cd-jenkins -c jenkins -- /bin/cat /run/secrets/additional/chart-admin-password && echo
+2. Get the Jenkins URL to visit by running these commands in the same shell:
+  echo http://127.0.0.1:8080
+  kubectl --namespace default port-forward svc/cd-jenkins 8080:8080
+
+# Налаштуємо обліковий запис служби Jenkins, щоб мати можливість розгортати в кластері:
+$ kubectl create clusterrolebinding jenkins-deploy --clusterrole=cluster-admin --serviceaccount=default:cd-jenkins
+clusterrolebinding.rbac.authorization.k8s.io/jenkins-deploy created
+
+$ kubectl get pods
+NAME           READY   STATUS    RESTARTS   AGE
+cd-jenkins-0   2/2     Running   0          2m46s
+
+# Виконайте таку команду, щоб налаштувати переадресацію портів до інтерфейсу користувача Jenkins із Cloud Shell
+$ export POD_NAME=$(kubectl get pods --namespace default -l "app.kubernetes.io/component=jenkins-master" -l "app.kubernetes.io/instance=cd" -o jsonpath="{.items[0].metadata.name}")
+kubectl port-forward $POD_NAME 8080:8080 >> /dev/null &
+[1] 6071
+
+$ kubectl get svc
+NAME               TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)     AGE
+cd-jenkins         ClusterIP   10.80.13.79   <none>        8080/TCP    34m
+cd-jenkins-agent   ClusterIP   10.80.1.7     <none>        50000/TCP   34m
+kubernetes         ClusterIP   10.80.0.1     <none>        443/TCP     47m
+
+$ kubectl exec --namespace default -it svc/cd-jenkins -c jenkins -- /bin/cat /run/secrets/additional/chart-admin-password && echo
+Y9G3Otemueu6JUyvRMqWZT
+
+$ kubectl --namespace default port-forward svc/cd-jenkins 8080:8080&
+[1] 4272
+```
+
+- Отримаємо доступ до інтерфейсу Jenkins
+```sh
+# Щоб не вводити пароль адміністратора вручну скористаємось чартом Дженкінса:
+$ printf $(kubectl get secret cd-jenkins -o jsonpath="{.data.jenkins-admin-password}" | base64 --decode);echo
+Y9G3Otemueu6JUyvRMqWZT
+```
+- Щоб перейти на localhost скористаємось наступною командою Web-консолі:
+![Localhost](.img/g_shell_localhost.png)  
+
+- Розгорнемо додаток, шо має два режими роботи  
+    - `backend mode:` gceme listens on port 8080 and returns,   
+    - `frontend mode:` gceme queries the backend gceme service and renders the resulting JSON in the user interface  
+та буде працювати у двох різних середовищах:
+    - `Production:` живий сайт, до якого мають доступ ваші користувачі.  
+    - `Canary:` сайт меншої ємності, який отримує лише відсоток вашого трафіку користувачів.  
+
+Використовуйте це середовище, щоб перевірити своє програмне забезпечення за допомогою живого трафіку, перш ніж воно буде випущено для всіх ваших користувачів
+
+```sh
+$ cd sample-app
+
+$ kubectl create ns production
+namespace/production created
+
+$ kubectl apply -f k8s/production -n production
+deployment.apps/gceme-backend-production created
+deployment.apps/gceme-frontend-production created
+
+$ kubectl apply -f k8s/canary -n production
+deployment.apps/gceme-backend-canary created
+deployment.apps/gceme-frontend-canary created
+
+$ kubectl apply -f k8s/services -n production
+service/gceme-backend created
+service/gceme-frontend created
+
+# масштабуємо репліки 
+$ kubectl scale deployment gceme-frontend-production -n production --replicas 4
+deployment.apps/gceme-frontend-production scaled
+
+# перевіримо кількість запущених подів в режимі frontend
+$ kubectl get pods -n production -l app=gceme -l role=frontend
+NAME                                        READY   STATUS    RESTARTS   AGE
+gceme-frontend-canary-5f47969dd8-t9bgw      1/1     Running   0          10m
+gceme-frontend-production-cc48bb495-55jpt   1/1     Running   0          4m13s
+gceme-frontend-production-cc48bb495-87249   1/1     Running   0          4m13s
+gceme-frontend-production-cc48bb495-c2knd   1/1     Running   0          4m13s
+gceme-frontend-production-cc48bb495-cblft   1/1     Running   0          10m
+
+# та в режимі backend
+$ kubectl get pods -n production -l app=gceme -l role=backend
+NAME                                        READY   STATUS    RESTARTS   AGE
+gceme-backend-canary-6dd848bcd6-k796q       1/1     Running   0          11m
+gceme-backend-production-76bb986587-c26gj   1/1     Running   0          11m
+
+# Зовнішній IP отримаємо тільки для виробничих служб:
+$ kubectl get service gceme-frontend -n production
+NAME             TYPE           CLUSTER-IP   EXTERNAL-IP    PORT(S)        AGE
+gceme-frontend   LoadBalancer   10.80.2.66   34.118.70.47   80:31534/TCP   15m
+```
+- Зайдемо в браузері по призначеній адресі та перевіримо роботу продакшн серверу
+
+![gke production](.img/gke_production.png)  
+
+- Збережемо IP адресу продакшн серверу в змінну середовища для подальшого використання
+```sh
+$ export FRONTEND_SERVICE_IP=$(kubectl get -o jsonpath="{.status.loadBalancer.ingress[0].ip}" --namespace=production services gceme-frontend)
+
+$ curl http://$FRONTEND_SERVICE_IP/version
+1.0.0
+```
+2. Створення конвеєра (Jenkins Pipeline)  
+- Створимо репозиторій в [Cloud Source Repository](https://source.cloud.google.com/) для розміщення прикладу вихідного коду програми в 
+```sh
+$ gcloud source repos create default
+API [sourcerepo.googleapis.com] not enabled on project [vit-um]. Would you like to enable and retry (this will take a few 
+minutes)? (y/N)?  y
+
+Enabling service [sourcerepo.googleapis.com] on project [vit-um]...
+Operation "operations/acat.p2-957309904619-93bc487f-a7fe-4f24-b2a3-4470153cd11f" finished successfully.
+Created [default].
+WARNING: You may be billed for this repository. See https://cloud.google.com/source-repositories/docs/pricing for details.
+
+$ git init
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: is subject to change. To configure the initial branch name to use in all
+hint: of your new repositories, which will suppress this warning, call:
+hint: 
+hint:   git config --global init.defaultBranch <name>
+hint: 
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint: 
+hint:   git branch -m <name>
+Initialized empty Git repository in /home/umanetsvitaliy/continuous-deployment-on-kubernetes/sample-app/.git/
+```
+- Ініціалізуйте каталог прикладної програми як власне сховище Git
+```sh
+$ git config credential.helper gcloud.sh
+
+$ git remote add origin https://source.developers.google.com/p/$DEVSHELL_PROJECT_ID/r/default
+
+$ git config --global user.email "umanetsvitaliy@gmail.com"
+
+$ git config --global user.name "Vitalii Umanets"
+
+$ echo $DEVSHELL_PROJECT_ID
+vit-um
+```
+
+- Запушимо файли нашого програмного кода в репозиторій:
+```sh
+$ git add .
+$ git commit -m "Initial commit"
+[master (root-commit) 98f33dd] Initial commit
+$ git push origin master
+Everything up-to-date
+$ git branch 
+* master
+```
+
+- Додамо облікові дані (credentials) вашого сервісного облікового запису в Jenkins UI: click `Manage Jenkins` in the left navigation then click `Security > Credentials` > `System` > `Global credentials (unrestricted)`.
+
+- Обираємо `Google Service Account from metadata` в полі `Kind`, всі інші поля заповнювати не обов'язково, вони створяться автоматично. 
+
+![Global credentials](.img/G_credentials.png)  
+
+- Налаштуйте Jenkins Cloud для Kubernetes: `Dashboard` > `Manage Jenkins` > `Clouds` > `New cloud` 
+
+![My cloud](.img/My_cloud.png)
+
+- Click Kubernetes Cloud Details та додайте:   
+`http://cd-jenkins:8080`  
+`cd-jenkins-agent:50000`  
+
+![Cloud Details](.img/Cloud_Details.png) 
+
+- В інтерфейсі створимо Jenkins job з назвою `sample-app` та типом `Multibranch Pipeline`
+
+- На наступній сторінці в розділі `Branch Sources` виберіть `Git` зі спадного меню `Add Source`. Вказати адресу `https://source.developers.google.com/p/vit-um/r/default`
+
+![Branch Sources](.img/Branch_Sources.png)  
+
+- У розділі `Scan Multibranch Pipeline Triggers` встановіть прапорець `Periodically if not otherwise run`, і встановіть значення `Interval` на 1 хвилину.
+
+- Після збереження джоба запуститься виконання pipeline та завершиться помилкою:
+
+![Pipeline Steps](.img/Pipeline_Steps.png)  
+
+3. Створення середовища розробки
+- Development branches — це набір середовищ, які ваші розробники використовують для тестування змін коду перед тим, як надсилати їх для інтеграції в діючий сайт. Ці середовища є зменшеними версіями вашої програми, але їх потрібно розгортати за допомогою тих самих механізмів, що й живе середовище
+- Створіть гілку розробки та надішліть її на сервер Git
+```sh
+$ git checkout -b new-feature
+Switched to a new branch 'new-feature'
+```
+- Зміна визначень у [Pipeline](https://www.jenkins.io/doc/book/pipeline/syntax/)
+- `Jenkinsfile` має знаходитись в корені репозиторію та описує весь Pipeline збірки в одному файлі, який знаходиться поряд із вашим вихідним кодом. Отже змінимо ідентифікатор проекту на якому зупинився наш Pipeline (конвеєр)
+
+```sh
+$ vi Jenkinsfile
+# Замінимо значення REPLACE_WITH_YOUR_PROJECT_ID на дійсне ім'я проекту `vit-um` 
+$ gcloud config get-value project
+Your active configuration is: [cloudshell-1822]
+vit-um
+# Change the value of CLUSTER_ZONE to `europe-central2-a`
+$ gcloud config get compute/zone
+Your active configuration is: [cloudshell-1822]
+europe-central2-a
+```
+- Змінимо трохи код сайту:
+```sh
+$ nano html.go
+# Change the two instances of <div class="card blue"> with following: <div class="card orange">
+
+$ nano main.go
+# Update version to the following: const version string = "2.0.0"
+```
+- Запушимо зміни репозиторію до його віддаленої гілки
+```sh
+$ git add Jenkinsfile html.go main.go
+$ git commit -m "Version 2.0.0"
+[new-feature 4e713fd] Version 2.0.0
+ 3 files changed, 5 insertions(+), 5 deletions(-)
+
+$ git push origin new-feature
+Enumerating objects: 9, done.
+Counting objects: 100% (9/9), done.
+Delta compression using up to 4 threads
+Compressing objects: 100% (5/5), done.
+Writing objects: 100% (5/5), 485 bytes | 485.00 KiB/s, done.
+Total 5 (delta 4), reused 0 (delta 0), pack-reused 0
+remote: Resolving deltas: 100% (4/4)
+remote: Waiting for private key checker: 3/3 objects left
+To https://source.developers.google.com/p/vit-um/r/default
+ * [new branch]      new-feature -> new-feature
+
+$ kubectl proxy &
+[2] 15402
+```
+- Create a canary branch and push it to the Git server:
+```sh
+git checkout -b canary
+git push origin canary
+
+export FRONTEND_SERVICE_IP=$(kubectl get -o \
+jsonpath="{.status.loadBalancer.ingress[0].ip}" --namespace=production services gceme-frontend)
+while true; do curl http://$FRONTEND_SERVICE_IP/version; sleep 1; done
+```
+- Deploying to production
+Тепер, коли наш реліз Canary був успішним і ми не почули жодних скарг від клієнтів, розгорніть решту свого виробничого парку.
+```sh
+git checkout master
+git merge canary
+git push origin master
+export FRONTEND_SERVICE_IP=$(kubectl get -o \
+jsonpath="{.status.loadBalancer.ingress[0].ip}" --namespace=production services gceme-frontend)
+
+while true; do curl http://$FRONTEND_SERVICE_IP/version; sleep 1; done
+
+kubectl get service gceme-frontend -n production
+
+
+```
+
+
+
+4. [How to Push an Image to GitHub Container Registry Using Jenkins](https://www.youtube.com/watch?v=HTou7pGnS0Y)
+
+
 
