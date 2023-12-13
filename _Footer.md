@@ -8,4 +8,5 @@
 [How Container Networking Works - Building a Linux Bridge Network From Scratch](https://labs.iximiuz.com/tutorials/container-networking-from-scratch)   
 [Start learning Kubernetes today](https://kubebyexample.com/)  
 [Gopher Academy Blog - Using Go Templates](https://blog.gopheracademy.com/advent-2017/using-go-templates/)  
-[Continuous Delivery with Jenkins in Kubernetes Engine](https://www.cloudskillsboost.google/focuses/1104?parent=catalog)
+[Continuous Delivery with Jenkins in Kubernetes Engine](https://www.cloudskillsboost.google/focuses/1104?parent=catalog)  
+[Terraform Best Practices](https://www.terraform-best-practices.com/v/uk/)  
