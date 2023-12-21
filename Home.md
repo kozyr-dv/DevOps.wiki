@@ -7,6 +7,6 @@
 [4. Основи Kubernetes](Основи-Kubernetes)  
 [5. Kubernetes в дії](Kubernetes-в-дії)  
 [6. GitOps](GitOps)  
-[7. Інфраструктура](Інфраструктура)  
+[7. Інфраструктура](-Інфраструктура)  
 [8. DevSecOps](DevSecOps)
  
