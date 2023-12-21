@@ -59,4 +59,3 @@
 [Ultimate DevSecOps library](https://github.com/sottlmarek/DevSecOps)
 
 ## Найкращі практики безпечної інфраструктури
-
