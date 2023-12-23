@@ -99,14 +99,223 @@
 
 `HashiCorp Vault` — це система управління секретами і шифруванням на основі ідентифікації. `Секрет` — це все, до чого ви хочете жорстко контролювати доступ, наприклад, ключі шифрування API, паролі та сертифікати. Vault надає сервіс шифрування, який контролюється методами аутентифікації та авторизації. Використовуючи призначений для користувача інтерфейс Vault, CLI або HTTP API, доступ до секретів та інших конфіденційних даних можна надійно зберігати й керувати ними, жорстко контролювати (обмежувати) і проводити аудит.
 
-`Security as Code`, `Security by Design` або безпека як код. Це заклик до розробників подумати про безпеку як про код застосунку. Адже розробляючи застосунок, розробник планує вимоги і залежності,
-дизайн і архітектуру, методи і тести. І ось коли в беклозі спринту опиняться завдання з безпеки, вимоги до конфіденційності, моделювання загроз, безпека supply chain, статичне й динамічне тестування, оцінювання ризиків, на додачу до цього й автоматизація — тоді все перераховане вище, можна буде назвати безпекою за задумом або Security as Code.
+`Security as Code`, `Security by Design` або безпека як код. Це заклик до розробників подумати про безпеку як про код застосунку. Адже розробляючи застосунок, розробник планує вимоги і залежності, дизайн і архітектуру, методи і тести. І ось коли в беклозі спринту опиняться завдання з безпеки, вимоги до конфіденційності, моделювання загроз, безпека supply chain, статичне й динамічне тестування, оцінювання ризиків, на додачу до цього й автоматизація — тоді все перераховане вище, можна буде назвати безпекою за задумом або Security as Code.
 
-### [Практична частина лекції](https://youtu.be/G4hAj7RuAo8?si=z0826S6E5RJi0frT&t=226)
+### Підготовка до практичної частини лекції
 
+1. Припустимо що на прикладі репозиторію з kbot створено продуктовий проект з основним кодом застосунку. 
+2. Розробники вже реалізували основні кроки тестування:
+- збірки
+- тестування
+- пакування
+- розгортання  
 
+3. Мы як DevOps створимо інфраструктурний проект який назвемо `SecOps`, в якому будемо розробляти шаблони pipeline-ів для:
+- IC
+- безпеки
+- автоматизацій 
 
+що будуть використовуватись для розгортання продуктового проекту. Шаблони можна порівняти з модулями Terraform але для Pipeline. Свого роду розширення до основного продуктового Pipeline, де можна виконувати технічні або допоміжні кроки. В нашому випадку це буде сканування коду продуктового репозиторію на наявність чутливих даних. 
+
+4. Основний Pipeline продуктового проекту буде використовувати шаблони за допомогою директиви `include`. Таким чином Pipeline буде виконувати ті самі кроки, але з додатковим кодом з шаблонів. 
+
+5. В коді проекту ми застосуємо проект [Gitleaks](https://github.com/gitleaks/gitleaks). Це система статичного аналізу коду для виявлення та запобігання витоку Hurd code secrets таких як паролі, ключі, токени в гіт-репозиторіях. Gitleaks може працювати в двох режимах як із статичними файлами так і з динамічними. 
+
+6. Ми використаємо офіційний докер образ з бінарним Gitleaks, що вже вмішує конфігурацію та набір правил (rules sets) для виявлення різних типів чутливих даних. 
+
+7. Налаштуємо тригер сканеру на необхідну подію в гіт-репозиторії, наприклад  Push, Merge, MR. Оберемо подію Merge Request при якій буде запускатись наш сканер коду на наявність чутливих даних. А ще ми маємо перевіряти всі коміти, або набір комітів за певний проміжок часу.     
+
+```mermaid
+flowchart TB
+    subgraph fa:fa-user-secret SecOps
+        direction RL
+        A[template] 
+        B(1.IS\n2.Safety\n3.Automation\n4.Scan code)
+        C((Gitleaks))
+        A --- B --> C
+    end
+    subgraph fa:fa-paper-plane KBOT
+        direction RL
+        D[pipeline]:::SecO
+        I(1.build\n2.test\n3.image\n4.deploy):::SecO
+        F[\include/]:::INCL
+        D --- I --- F    
+    end
+    subgraph fa:fa-calendar EVENTS 
+        direction RL
+        G1([Push]):::Triger
+        G2([Merge]):::Triger
+        G3([MR]):::Triger
+    end
+    H{Scan Report} 
+    H -.->|Pass| G3 
+    H -.->|Reset| G3
+    F <--> B
+    G3 -.-> I & F & C
+    C ---> H
+
+    classDef SecO stroke:green, fill:white
+    classDef INCL stroke:red, fill:white
+    classDef Triger stroke:blue, fill:white
+```
+### [Практична частина лекції](https://youtu.be/G4hAj7RuAo8?si=_L9pVIjbYZs1utR1&t=402)
+1. Створимо [новий проект на GitLAB](https://gitlab.com/projects/new) імпортувавши наш репозиторій kbot з GitHub. Це буде наш продуктовий проект
+
+2. Створимо для проекту [Build Pipeline](https://gitlab.com/vit-um/kbot/-/pipelines) скориставшись шаблоном golang 
+
+![template_golang](.img/template_golang.png)
+
+3. Це створить .gitlab-ci.yml file з мінімально необхідними кроками. Збережемо файл та перевіримо що [Pipeline](https://gitlab.com/vit-um/kbot/-/blob/main/.gitlab-ci.yml) працює.
+
+![Pipeline done](.img/pipeline_gl.png)  
+
+4. Система виконала [кроки](https://gitlab.com/vit-um/kbot/-/jobs) 
+- format
+- compile
+- deploy
+
+5. Додамо інформаційний проект для шаблонів безпеки. Це буде пустий приватний проект з ім'ям `secops`. Users потрібно обрати `vit-um` як не імпортованому репозитарії. 
+
+6. Створимо директорію `templates`, а в ній файл шаблону `.gitlab-ci-secrets-scan.yaml` в якому:
+- Визначимо змінні шаблону, які будуть використовуватись в основному Pipeline, вони будуть стосуватись налаштуванню образу контейнера 'gitleaks' 
+```yaml
+variables:
+    GITLEAKS_IMAGE_REPO: 'zricethezav'
+    GITLEAKS_IMAGE_NAME: 'gitleaks'
+    GITLEAKS_IMAGE_BUILD: 'latest'
+    GITLEAKS_REPORT: 'report.json'
+    GITLEAKS_OPTS: 'detect --redact -v'
+```
+- Задамо в змінній ім'я файлу звіту `report.json`, який буде згенеровано gitleaks
+- Винесемо опцію запуску сканера: режим `detect`, опція `--redact` для приховування чутливих даних у виводі, та опція `-v` (verbose) для виводу детальної інформації про виявлені проблеми.   
+- Опишемо блок з роботами що має виконати pipeline. Завдання які починаються з крапки це прихованні завдання. Вони не будуть оброблятися gitlab. Ви можете використовувати цю функцію щоб ігнорувати завдання або скористатися спеціальними можливостями yaml та перетворити приховані завдання на шаблони
+- Вказуємо крок "test" та імідж Gitleaks, що збирається і змінних вище.
+- Далі важливий параметр. Переписуємо entrypoint щоб виконувалася саме Gitleaks на дефолтний
+entrypoint контейнера
+```yaml
+.secrets-scanning:
+    stage: test
+    image:
+        name: "$GITLEAKS_IMAGE_REPO/$GITLEAKS_IMAGE_NAME:$GITLEAKS_IMAGE_BUILD"
+        entrypoint: [""]
+```
+- Після цього вкажемо `allow_failure: false`, що в даному випадку забороняє продовжувати виконання pipeline,якщо ця джоба поверне статус `fail`. 
+- Додамо ще одну змінну - gitlog опції, які будуть використовуватися для визначення комітів, що будуть скануватися. Gitleaks в своєї роботі з репозиторієм використовую gitlog для набору комітів для сканування.
+```yaml
+    allow_failure: false
+    variables:
+        GITLEAKS_GIT_LOSS: '--since=2023-05-01'
+```
+- Далі вказуємо команду скрипту, яка буде виконуватися в контейнері. Описуємо gitleaks-опції, репорт файл та опції gitlog.
+```yaml
+    script:
+        - gitleaks $GITLEAKS_OPTS --report-path ${GITLEAKS_REPORT} --log-opts=${GITLEAKS_GIT_LOSS}
+```
+- Опишемо де брати та як зберігати артефакти. Вкажемо шлях до файлу та expiry - час зберігання артефакту. 
+- Правила для тригера. Вкажемо запускатися тільки на подію `merge_request_event`.
+```yaml
+    artifacts:
+        paths:
+            - ${GITLEAKS_REPORT}
+        expire_in: 1 hour
+    rules:
+        -if: $CI_PIPELINE_SOURCE == `merge_request_event`
+```
+- Назвемо файл `.gitlab-ci-secrets-scan.yml` та закомітимось у гілку `feature/secret-scan`. Як бачимо ця дія відразу викликала подію: "New merge request"
+
+7. Перейдемо до продуктового репозиторію та додамо зміни у основний pipeline файл `.gitlab-ci.yml`. 
+- Внесемо блок include. Вкажемо проект, де знаходиться шаблон, а також шлях до файлу з шаблоном. ref - це гілка, де знаходиться шаблон:
+```yaml
+include: 
+  - project: vit-um/secops
+    file: /templates/.gitlab-ci-secrets-scan.yaml
+    ref: feature/secret-scan
+```
+- Вкладка `Full configuration` показує повний конфіг пайплайну, який буде виконуватися
+з урахуванням динамічних даних з шаблону. Ми можемо побачити приховану джобу сканера та
+параметри за замовчуванням.
+
+8. Створимо нову джобу на базі шаблону `.gitlab-ci.yml`.
+- змінимо параметри за замовчуванням, блок `secrets-test`, що розширює (extends:) `.secrets-scanning`, та додамо параметр сканування тільки останнього коміту `HEAD~1..HEAD`.
+```yaml
+secrets-test:
+  extends: .secrets-scanning
+  variables:
+    GITLEAKS_GIT_LOSS: "HEAD~1..HEAD"
+```
+- Запушимо зміни в основну гілку для перевірки що pipeline коректний.
+
+![Все ок.](.img/pipeline_correct.png) 
+
+9. Зробимо зміни [в коді](https://gitlab.com/vit-um/kbot/-/blob/main/helm/values.yaml), на базі цього MR та перевіримо як працює сканер. 
+- Внесемо якісь мінорні змінні в код та запушимо в гілку `test/scanner-no-secrets` (назви всі довільні)
+
+![scanner-no-secrets](.img/scanner-no-secrets.png) 
+
+- Зробимо відразу `Create merge request` в основну гілку (From test/scanner-no-secrets into main) що тригерне сканер.
+
+- Джоба стартанула - подивимося що там відбувається. Все зелене, `INF no leaks found`. Це означає що в коді не було знайдено sensitive даних. 
+
+![INF no leaks found](.img/no_leaks_found.png)  
+
+- Можемо приймати Merge request та мержити:
+
+![Merge request](.img/MergeRequest.png)  
+
+- Додамо ще трохи змін в код. На цей раз додамо secret з реальним токеном від телеграму. Файл secret.txt:
+```yaml
+apiVersion: v1
+data:
+  token: NjU1Mj2Nz0OTpBQUZHR3k3Wn4REdjlwpRExmdEx5OV85cDF5U0tNSTNkeU00aE==
+kind: Secret
+metadata:
+  creationTimestamp: null
+  name: kbot
+  namespace: demo
+```
+- Комітимо та відкриваємо MR. Перевіряємо джобу, яка в решті матиме статус `Failed` та буде позначена червоним кольором:
+```
+Finding:     token: REDACTED
+kind: Secret
+Secret:      REDACTED
+RuleID:      generic-api-key
+Entropy:     5.027115
+File:        helm/templates/secret.txt
+Line:        3
+Commit:      d6c62577ddf2ff40beb3fc945d9c5aec4102d899
+Author:      VITALII UMANETS
+Email:       umantaliy@gmail.com
+Date:        2023-12-23T14:58:36Z
+Fingerprint: d6c62577ddf2ff40beb3fc945d9c5aec4102d899:helm/templates/secret.txt:generic-api-key:3
+2:59PM INF 2 commits scanned.
+2:59PM INF scan completed in 5.08ms
+2:59PM WRN leaks found: 1
+Cleaning up project directory and file based variables
+00:00
+ERROR: Job failed: exit code 1
+```
+- Це означає що в коді було знайдено sensitive дані: 
+    - знайдено токен, 
+    - RuleId, 
+    - File, 
+    - рядок 3,
+    - Сам `Secret:` приховано, 
+    - Дані коміту:  автор, дата та відбиток коміту.
+
+- Джоба зафейлила Pipeline і відповідно Merge request. Це означає що код не може
+бути злитий в основну гілку. 
+
+![Merge request failed](.img/MR_failed.png)  
+
+### Додаткові матеріали
+[Top 10 SonarQube Alternatives & Competitors](https://www.g2.com/products/sonarqube/competitors/alternatives)  
+[Cloud Security Labs](https://github.com/iknowjason/Awesome-CloudSec-Labs)  
+[10 BEST Dynamic Application Security Testing (DAST) Software](https://www.softwaretestinghelp.com/dynamic-application-security-testing-dast-software/)  
+[The full reading list/attacks guide](https://blog.cloudflare.com/2022-attacks-an-august-reading-list-to-go-shields-up)  
  
+
+
+
 
 ## Топ-10 ризиків безпеки вебдодатків та Software supply chain Security або безпека ланцюжків постачання
 
