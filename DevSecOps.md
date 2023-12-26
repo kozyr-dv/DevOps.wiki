@@ -3,7 +3,7 @@
 
 Розглянемо DevSecOps з позиції інженера DevOps, який тільки-но зайшов в команду. Окремий департамент Info-Sec розробляє і диктує політики:
 - обмеження на робочих комп'ютерах на встановлення ПЗ, 
-- тікети й аппруви на будь-який нестандартний порт або підключення нового сервера, 
+- тікети й апруви на будь-який нестандартний порт або підключення нового сервера, 
 - вимоги до регулярної зміни паролів, 
 - фаєрволи, 
 - різного роду DLP (data loss prevention),
@@ -11,7 +11,7 @@
 
 Але, про участь Info-Sec команди в процесі розробки навіть не йдеться.
 
-**Наступний варіант** — проєкт або продукт без стратегій безпеки. На старті проєкту мало хто думає про безпеку. Зазвичай план розробки обмежується набором функцій, які потрібно реалізувати, вибором інфраструктури та наймом інженера, який розгорне інфраструктуру, налаштує пайплайн і "розуміння основ безпеки буде плюсом".
+**Наступний варіант** — проєкт або продукт без стратегій безпеки. На старті проєкту мало хто думає про безпеку. Зазвичай план розробки обмежується набором функцій, які потрібно реалізувати, вибором інфраструктури та найманням інженера, який розгорне інфраструктуру, налаштує Pipeline і "розуміння основ безпеки буде плюсом".
 
 І тільки коли проєкт злетить, можливо, настане час включити в автоматизацію тестування крок на чистоту коду — `Code Security with Static Application Security Testing`. А коли прийде час аудиту безпеки, щоб відповідати вимогам
 замовника, буде найнято на part-time security офіцера. І приведення інфраструктури та конфігурації застосунку до стандартів безпеки ляже на плечі інженера DevOps. 
@@ -19,7 +19,7 @@
 Ще один підводний камінь — занадто пізно залучається команда безпеки до процесу розробки. Зміни в процесі розробки, коді продукту та інфраструктурі на пізніх етапах можуть бути дорогими , а іноді зовсім неможливими.
 
 **Третій варіант**, `Security-ready`, коли у команди і компанії є розуміння і
-готовність до змін в умовах сучасних викликів безпеки. Від DevOps очікують пропозиції щодо стратегії безпеки всього флоу та стеку інструментів. У цьому випадку вам, навіть без досвіду в безпеці, потрібно знати з чого почати. 
+готовність до змін в умовах сучасних викликів безпеки. Від DevOps очікують пропозиції щодо стратегії безпеки всього flow та стеку інструментів. У цьому випадку вам, навіть без досвіду в безпеці, потрібно знати з чого почати. 
 
 Розберемо на цьому прикладі ключові поняття, інструменти та ваші наступні кроки в розвитку DevSecOps. 
 
@@ -33,18 +33,18 @@
 
 ![SAST DAST](.img/SAST_DAST.png) 
 
-`Pen-tests` або тест на проникнення та bug bounties — пошук прогалин безпеки за винагороду, наприклад, "Зламай Дію за мільйон". Але суть у тому, що залежно від зрілості процесів у компанії, перевірка безпеки — це як останній крок перед виходом у продакшн, так і тести впродовж усього циклу розробки. Це краще ніж нічого.
+`Pen-tests` або тест на проникнення та bug bounties — пошук прогалин безпеки за винагороду, наприклад, "Зламай Дію за мільйон". Але суть у тому, що залежно від зрілості процесів у компанії, перевірка безпеки — це як останній крок перед виходом у продакшен, так і тести впродовж усього циклу розробки. Це краще ніж нічого.
 
 У практиках DevOps компонент Sec відображає концепцію безпеки під час взаємодії dev-команд і експлуатації впродовж усього циклу розробки.
 
-`Shifting left` — зміщення вліво по етапах CICD. Простими словами,використовуючи автоматизацію тестів безпеки на всіх етапах CICD,
-ми виявляємо баги на більш ранніх етапах, а не під час виходу в прод.
+`Shifting left` — зміщення вліво по етапах CI/CD. Простими словами,використовуючи автоматизацію тестів безпеки на всіх етапах CI/CD,
+ми виявляємо баги на більш ранніх етапах, а не під час виходу в продакшен.
 
 ![Shifting left](.img/Shifting_left.png) 
 
 Перші кроки для імплементації DevSecOps у вашій команді можуть
 бути наступними:
-1. Синхронізація всіх учасників. Це стратегічні сесії за участю представників від розробників, IT-Sec, експлуатації та керівництва. Це дає змогу обговорити допустимі та критичні ризики, наприклад `OWASP Top Ten`. Це стандартний інформаційний документ для розробників про найбільш критичні ризики безпеки вебзастосунків.
+1. Синхронізація всіх учасників. Це стратегічні сесії за участю представників від розробників, IT-Sec, експлуатації та керівництва. Це дає змогу обговорити допустимі та критичні ризики, наприклад `OWASP Top Ten`. Це стандартний інформаційний документ для розробників про найбільш критичні ризики безпеки веб-застосунків.
 
 ![OWASP](.img/OWASP.png) 
 
@@ -89,7 +89,7 @@
 - Чи повинен хотфікс проходити всі оточення dev-qa-staging, але це займе час, чи можна відразу виводити на продакшен.
 - Чи варто тестувати hotfix? Усі ці ризики ми зважуємо і приймаємо, залежно від ступеня критичності ситуації.
 
-Автоматизація можливості управління конфігурацією систем і сервісів **на етапі доставки (CD)**. Це дає змогу забезпечити відповідність політикам безпеки й усунути помилки, допущені вручну. Аудит і виправлення помилок також мають бути автоматизовані.
+Автоматизація можливості управління конфігурацією систем і сервісів **на етапі доставляння (CD)**. Це дає змогу забезпечити відповідність політикам безпеки й усунути помилки, допущені вручну. Аудит і виправлення помилок також мають бути автоматизовані.
 
 Важлива тема **управління конфігурацією сервісів**, що покриває щонайменше три аспекти:
  - security storage або безпечне сховище, 
@@ -312,12 +312,9 @@ ERROR: Job failed: exit code 1
 [Cloud Security Labs](https://github.com/iknowjason/Awesome-CloudSec-Labs)  
 [10 BEST Dynamic Application Security Testing (DAST) Software](https://www.softwaretestinghelp.com/dynamic-application-security-testing-dast-software/)  
 [The full reading list/attacks guide](https://blog.cloudflare.com/2022-attacks-an-august-reading-list-to-go-shields-up)  
- 
 
 
-
-
-## Топ-10 ризиків безпеки вебдодатків та Software supply chain Security або безпека ланцюжків постачання
+## Топ-10 ризиків безпеки веб-додатків та Software supply chain Security або безпека ланцюжків постачання
 
 Хмарна інфраструктура і сервіси, що надаються провайдером, у більшій своїй частині прагнуть відповідати вимогам безпеки за дизайном. Наприклад, продукти GCP регулярно проходять незалежну
 перевірку контролю безпеки, конфіденційності та відповідності нормативним вимогам.
@@ -396,3 +393,552 @@ GitLAB у своєму блозі [How a DevOps Platform helps protect against s
 5. Безперервний процес оцінки та вдосконалення безпеки
 
 [COMPUTER SECURITY RESOURCE CENTER DevSecOps](https://csrc.nist.gov/Projects/devsecops)  
+
+## Coding Session. Flux + SOPS
+
+[SOPS](https://github.com/getsops/sops) — це інструмент з відкритим вихідним кодом, який дозволяє шифрувати секрети в конфігураційних файлах за допомогою різних алгоритмів шифрування, таких як [AES-256-GCM](https://codeby.net/threads/asm-cng-chast-2-shifrovanie-aes-256-v-rezhime-gcm.78007/) і [RSA-OAEP](https://habr.com/ru/articles/99376/).  
+
+SOPS підтримує багато популярних форматів конфігураційних файлів, включаючи YAML, JSON і INI. SOPS також забезпечує інтеграцію з популярними сторонніми інструментами, такими як Kubernetes, Helm та KMS, що робить його універсальним інструментом для управління
+секретами.
+
+`Flux` — популярний інструмент GitOps, який забезпечує безперервне доставляння додатків Kubernetes. Він працює шляхом моніторингу Git-репозиторію на предмет змін у маніфестах додатків та автоматичного розгортання цих змін на кластері Kubernetes. Flux також інтегрується з іншими інструментами DevOps, такими як Helm та Prometheus, щоб забезпечити повне наскрізне рішення для управління додатками Kubernetes.
+
+`KMS` — це хмарний сервіс, який надає безпечний і масштабований спосіб керування криптографічними ключами та секретами. KMS зазвичай використовується в робочих процесах DevOps для управління шифруванням секретів і ключів, що використовуються для захисту конфіденційних даних.
+
+При використанні з SOPS і Flux, KMS може забезпечити додатковий рівень безпеки процесу шифрування. SOPS забезпечує інтеграцію з декількома службами KMS, такими як:
+- AWS KMS, 
+- Google Cloud KMS 
+- Azure Key Vault. 
+
+Використовуючи KMS з SOPS, ви можете забезпечити безпечне керування та зберігання ключів шифрування, а також контроль і аудит доступу до конфіденційних даних. 
+
+Щоб використовувати KMS з SOPS і Flux, спочатку потрібно створити ключ KMS і налаштувати SOPS на використання цього ключа для шифрування. Коли ви шифруєте свої секрети за допомогою SOPS, ключ буде використовуватися для шифрування даних, забезпечуючи додатковий рівень безпеки. Потім ви можете зберігати зашифровані секрети в репозиторії GitOps і використовувати Flux для автоматичного розгортання секретів на кластері Kubernetes.
+
+Щоб використовувати SOPS і Flux разом, потрібно спочатку зашифрувати свої секрети за допомогою SOPS, а потім зберегти їх у репозиторії GitOps. Коли Flux виявить зміни в репозиторії Git, він автоматично розшифрує секрети і застосує їх до кластера Kubernetes.
+
+Використання KMS з SOPS і Flux забезпечує безпечний і спрощений спосіб управління секретами в процесі DevOps. KMS гарантує безпечне керування та зберігання ключів шифрування, в той час як SOPS надає простий та потужний спосіб шифрування секретів у файлах конфігурації. Flux автоматизує розгортання додатків на кластері Kubernetes, гарантуючи, що секрети завжди розгортаються безпечно і вчасно.
+
+`Підхід Sealed Secrets` можна описати як контролер Kubernetes, який забезпечує безпечний спосіб зберігання та управління зашифрованими секретами в репозиторіях GitOps. Він працює шляхом шифрування секретів Kubernetes за допомогою асиметричної пари ключів, де відкритий ключ зберігається в кластері Kubernetes, а приватний ключ безпечно зберігається поза кластером. **Зашифровані секрети можна зберігати в репозиторії GitOps** разом з іншими конфігураційними файлами, що дозволяє здійснювати контроль версій і спільне
+редагування.
+
+Коли до зашифрованих секретів у репозиторії GitOps вносяться зміни, **контролер Sealed Secrets автоматично розшифровує секрети і застосовує їх до кластера Kubernetes**. Це гарантує, що секрети завжди актуальні та безпечно керовані, а також спрощує процес розгортання.
+
+Контролер `Kustomize у Flux` надає можливість керувати складними маніфестами та конфігураціями Kubernetes за допомогою декларативного підходу. Він дозволяє вам визначити набір ресурсів у базовій конфігурації, а потім застосувати оверлеї, щоб налаштувати ці
+ресурси для різних середовищ або додатків.
+
+При використанні з Sealed Secrets, контролер Kustomize можна використовувати для керування зашифрованими секретами у подібний спосіб.
+
+Базова конфігурація для закритих секретів включатиме відкритий ключ, який використовується для шифрування секретів, а також самі зашифровані секрети. Базову конфігурацію можна зберігати в репозиторії GitOps разом з іншими конфігураційними файлами.
+
+Коли в репозиторій GitOps вносяться зміни, Flux виявить ці зміни і застосує їх до кластера Kubernetes. Потім контролер Kustomize об'єднає базову конфігурацію з будь-якими патчами і згенерує потрібний маніфест для Secrets. Потім контролер розшифрує секрети і застосує їх до кластера.
+
+### Додаткові матеріали
+[Workload Identity](https://cloud.google.com/kubernetes-engine/docs/concepts/workload-identity)  
+[Use Workload Identity](https://cloud.google.com/kubernetes-engine/docs/how-to/workload-identity)  
+[Encrypting using GCP KMS](https://github.com/mozilla/sops#encrypting-using-gcp-kms)  
+[Secrets Management with SOPS and GCP KMS](https://fluxcd.io/flux/use-cases/gcp-source-repository/#secrets-management-with-sops-and-gcp-kms)  
+
+### Coding Session.
+
+`TELE_TOKEN` це може бути токен для доступу до API пароль для бази даних сертифікат або будь-яка конфіденційна інформація. Розглянемо комплексу інтеграцію:
+- gitops,  
+- sealsecrets,  
+- workload identity, 
+- сервіс ключів шифрування, 
+- secrets operations або `Sops` як один із методів зберігання конфіденційної інформації в коді. 
+
+1. Робоче середовище налаштуємо в [Google Shell](https://console.cloud.google.com/), робочий каталог для розгортання ІС беремо з [попередньої лекції](https://github.com/vit-um/tf) 
+- назва репозиторій для зберігання конфігурації інфраструктури та застосунку буде `flux-system`.
+- Розгорнемо ІС та створимо конфігураційний репозиторій за прикладом попередньої лекції:
+```sh
+$ tf init
+$ tf validate
+Success! The configuration is valid.
+$ tf plan -var-file=terraform.tfvars
+$ tf apply
+Apply complete! Resources: 6 added, 0 changed, 0 destroyed.
+```
+- Після розгортання IC перевіримо ресурси що створив тераформ:
+```sh
+ ✗ tf state list
+module.flux_bootstrap.flux_bootstrap_git.this
+module.github_repository.github_repository.this
+module.github_repository.github_repository_deploy_key.this
+module.gke_cluster.data.google_client_config.current
+module.gke_cluster.data.google_container_cluster.main
+module.gke_cluster.google_container_cluster.this
+module.gke_cluster.google_container_node_pool.this
+module.tls_private_key.tls_private_key.this
+module.gke_cluster.module.gke_auth.data.google_client_config.provider
+module.gke_cluster.module.gke_auth.data.google_container_cluster.gke_cluster
+```
+- Отримуємо доступ до [нового кластеру](https://console.cloud.google.com/kubernetes/list/overview) та перевіримо його ресурси: 
+```sh
+✗ gcloud container clusters get-credentials main --zone us-central1-c --project vit-um
+Fetching cluster endpoint and auth data.
+kubeconfig entry generated for main. 
+
+✗ k get no
+NAME                          STATUS   ROLES    AGE   VERSION
+gke-main-main-1fc8c3a6-7jdg   Ready    <none>   14m   v1.27.3-gke.100
+gke-main-main-1fc8c3a6-rgx9   Ready    <none>   14m   v1.27.3-gke.100
+
+✗ k get ns
+NAME              STATUS   AGE
+default           Active   20m
+flux-system       Active   15m
+gmp-public        Active   19m
+gmp-system        Active   19m
+kube-node-lease   Active   20m
+kube-public       Active   20m
+kube-system       Active   20m
+```
+- Тепер перевіримо namespace Flux-system а також що всі його компоненти піднято та вони працюють:
+```sh
+✗ k get po -n flux-system  
+NAME                                       READY   STATUS    RESTARTS   AGE
+helm-controller-5b48549d95-nbs7j           1/1     Running   0          18m
+kustomize-controller-5c8878fd86-7x2kh      1/1     Running   0          18m
+notification-controller-59696fbb58-l5fmg   1/1     Running   0          18m
+source-controller-fc5555fb-zglcl           1/1     Running   0          18m
+```
+2. Додому namespace `demo` для наших додатків методом gitops
+
+![Add ns demo](.img/add_ns_demo.png)  
+
+- Створимо директорію demo та файл ns.yaml, що свою чергу буде підхоплено flux та розгорнуто в кластері: 
+```sh
+✗ cd .. && git clone https://github.com/vit-um/flux-gitops.git
+✗ cd flux-gitops/clusters
+✗ mkdir demo && cd demo
+✗ k ai --require-confirmation=false "створи маніфест ns demo" >ns.yaml
+✗ nano ns.yaml
+✗ git add .
+✗ git commit -m"add ns"
+✗ git push
+# перевіримо стан кластеру та переконаємося що namespace створився 
+✗ k get ns -w
+NAME              STATUS   AGE
+default           Active   66m
+demo              Active   51s
+flux-system       Active   61m
+```
+- Для зручності встановимо [CLI клієнт Flux](https://fluxcd.io/flux/installation/)
+```sh
+✗ curl -s https://fluxcd.io/install.sh | bash
+✗ flux get all
+```
+- Створимо два СRD ресурси системи flux для розгортання наших додатків це файли Git репозиторію `kbot-gr.yaml` та helm Release `kbot-hr.yaml`. Flux автоматично розгорне наше додатки як тільки ці файли з'являться у репозиторії, а репозиторієм для додатків буде kbot. 
+```sh
+✗ pwd
+/home/umanetsvitaliy/flux-gitops/clusters/demo
+✗ flux create source git kbot \
+    --url=https://github.com/vit-um/kbot \
+    --branch=main \
+    --namespace=demo \
+    --export > kbot-gr.yaml 
+✗ flux create helmrelease kbot \
+    --namespace=demo \
+    --source=GitRepository/kbot \
+    --chart="./helm" \
+    --interval=1m \
+    --export > kbot-hr.yaml 
+✗ ls
+kbot-gr.yaml  kbot-hr.yaml  ns.yaml
+# edit helm.toolkit.fluxcd.io/v2beta1
+✗ git add .
+✗ git commit -m"add CRD"
+✗ git push
+# в namespace demo повинні з'явитися поди застосунку kbot
+✗ k get po -n demo -w
+NAME                         READY   STATUS             RESTARTS      AGE
+kbot-helm-6796599d7c-vx4lg   0/1     CrashLoopBackOff   3 (33s ago)   84s
+kbot-helm-6796599d7c-vx4lg   0/1     Error              4 (42s ago)   93s
+# перевіримо через describe та маємо побачити: "Secret kbot not found"
+✗ k describe po -n demo kbot-helm-6796599d7c-vx4lg
+```
+
+3. Створення Secret с токеном для доступу до api через [Workload Identity](https://cloud.google.com/kubernetes-engine/docs/concepts/workload-identity) та sealed secrets
+
+Варіанти створення секретів для додатків:
+- мануальна - це не надійно та незручно 
+- використовуючи систему [Vault](https://www.hashicorp.com/products/vault) - це можливо але це додаткова система яка потребує підтримки та налаштування
+- за допомогою нативного механізму Kubernetes та Flux: workload Identity та sealed secrets. 
+
+`Workload Identity` дозволяє додаткам в кластерах gke ідентифікувати себе під певним сервіс акаунтом служби Identity та Access менеджменту IAM для доступу до хмарних сервісів Google. В даному випадку
+ми використовуємо його для авторизації в KMS (Cloud Key Management Service).
+
+[KMS](https://cloud.google.com/kms/docs/key-management-service) - сервіс ключів шифрування який дозволяє шифрувати та дешифрувати дані за допомогою цих ключів. В даному випадку ми використовуємо його для шифрування і дешифрування secrets.
+
+- Створимо [key ring](https://cloud.google.com/kms/docs/resource-hierarchy#key_rings) - це контейнер для ключів.
+- Створимо [ключ KMS](https://cloud.google.com/kms/docs/resource-hierarchy#keys) - це симетричний ключ який можна використовувати для шифрування та дешифрування даних 
+
+- Workload Identity в свою чергу, шляхом анотації в маніфесті вже існуючого сервісного акаунту flux під назвою та `kustomize controller` налаштує доступ до KMS. Це дозволить контролеру дешифрувати Secret-и, які ми зашифруємо за допомогою KMS ключа. 
+
+```mermaid
+
+flowchart TB
+    subgraph Flux
+        direction RL
+        A(kustomize controller)
+    end
+    subgraph Kubernetes
+        direction RL
+        C(Workload Identity)
+        D(KMS)    
+    end
+    subgraph SecOps 
+        direction RL
+        E([key ring])
+        F([key])
+    end
+D --> E & F
+C --> |annotation| A
+F <--> Flux
+```
+4. Додамо до коду terraform два модулі [gke-workload-identity](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/blob/master/modules/workload-identity/main.tf) і kms. 
+
+- [Параметрами першого модуля](https://registry.terraform.io/modules/terraform-google-modules/kubernetes-engine/google/latest/submodules/workload-identity) буде використовувати:
+    - існуючій kubernetes сервіс акаунт з ім'ям `kustomize controller`,  
+    - в неймспейсі `flux-system` на існуючому кластері,  
+    - дозволимо анотацію,  
+    - роль `cloudkms.cryptoKeyEncrypterDecrypter`
+
+```hcl
+module "gke-workload-identity" {
+  source              = "terraform-google-modules/kubernetes-engine/google//modules/workload-identity"
+  use_existing_k8s_sa = true
+  name                = "kustomize-controller"
+  namespace           = "flux-system"
+  project_id          = var.GOOGLE_PROJECT
+  cluster_name        = "main"
+  location            = var.GOOGLE_REGION
+  annotate_k8s_sa     = true
+  roles               = ["roles/cloudkms.cryptoKeyEncrypterDecrypter"]
+}
+```
+
+- [Для модуля kms](https://registry.terraform.io/modules/terraform-google-modules/kms/google/latest) це будуть два довільні ім'я для кейтерингу та ключа.
+
+```hcl
+module "kms" {
+  source             = "github.com/vit-um/terraform-google-kms"
+  project_id         = var.GOOGLE_PROJECT
+  keyring            = "sops-flux"
+  location           = "global"
+  keys               = ["sops-key-flux"]
+  prevent_destroy    = false
+}
+```
+5. Зробимо ініціалізацію нових модулів `terraform init` і після цього зробимо `tf apply` та отримаємо помилку через не дозволений сервіс:
+
+![Cloud Key Management Service](.img/KMS_API.png)  
+
+- Дозволяємо та повторюємо розгортання модулів хвилин через п'ять:
+```sh
+✗ tf init 
+Terraform has been successfully initialized!
+✗ tf apply
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+✗ tf state list
+```
+- Перевіримо анотацію сервісного акаунта `flux-system` `kustomize-controller` та переконуємося що вона відповідає нашим очікування. 
+```sh
+✗ k get sa -n flux-system kustomize-controller -o yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  creationTimestamp: "2023-12-25T10:16:08Z"
+  labels:
+    app.kubernetes.io/component: kustomize-controller
+    app.kubernetes.io/instance: flux-system
+    app.kubernetes.io/part-of: flux
+    app.kubernetes.io/version: v2.2.1
+    kustomize.toolkit.fluxcd.io/name: flux-system
+    kustomize.toolkit.fluxcd.io/namespace: flux-system
+  name: kustomize-controller
+  namespace: flux-system
+  resourceVersion: "73118"
+  uid: 7d528d09-d2e7-422d-85c6-36c227e3735c
+```
+- Як ми можемо бачити до kubernetes сервіс акаунту не було додано анотацію, в якій повинно було зазначено ім'я `gcp-service-account` під яким flux kustomize контролер буде звертатися до сервісів Google Cloud, ось так: 
+
+![gcp-service-account](.img/gcp-service-account.png)  
+
+- Створена модулем `gke-workload-identity` анотація сервісному акаунту `kustomize-controller` просто зникла тому що анотацію виставляли імперативно з тераформ, а flux синхронізується на інфраструктурний репозиторій, в якому відсутня інформація про анотацію сервісного акаунта.
+
+- Виправити проблему можна за допомогою двох патчів:
+        - sa-patch.yaml 
+        - sops-patch.yaml
+
+- Створюємо ці файли в інфраструктурному репозиторію `flux-gitops/clusters/flux-system/ `
+- Patch виду ServiceAccount буде містити name: `kustomize-controller`, namespace: `flax-system` та
+анотацію, яку треба додати до сервіс акаунту на Kubernetes-кластері. Отже заповнимо `sa-patch.yaml` наступними даними:
+```yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kustomize-controller
+  namespace: flax-system
+  annotations:
+    iam.gke.io/gcp-service-account: kustomize-controller@vit-um.iam.gserviceaccount.com
+```
+- Другий файл `sops-patch.yaml` який надасть налаштування `provider:sops` для Flux kustomization. Це дозволить flux автоматично розшифровувати секрети, які були зашифровані за допомогою KMS ключа.  
+```sh
+✗ cd ../flux-gitops/clusters/flux-system 
+
+✗ flux create kustomization flax-system \
+    --namespace=flax-system \
+    --path=./clusters \
+    --source=GitRepository/flax-system \
+    --interval=10m \
+    --prune=true \
+    --decryption-provider=sops \
+    --export >sops-patch.yaml
+```
+- Додамо ці два файли до `kustomization.yaml`. Це означає що flux буде використовувати ці файли для патчінгу
+ресурсів які він розгортає та відстежує. Kustomize - це `kubernetes native configuration management` включений за замовчуванням в kubectl, що використовується у flux для патчінгу ресурсів.
+```yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- gotk-components.yaml
+- gotk-sync.yaml
+patches:
+  - patch: sops-patch.yaml
+    target:
+      kind: Kustomization
+  - patch: sa-patch.yaml
+    target:
+      kind: ServiceAccount
+      name: kustomize-controller
+```
+- Запушимо ці зміни та перевіримо що відображається на кластері:
+```sh
+✗ git add .
+✗ git commit -m"add patches files"
+✗ git push
+
+✗ k get po  
+NAME                                       READY   STATUS    RESTARTS   AGE
+helm-controller-5b48549d95-45flh           1/1     Running   0          9h
+kustomize-controller-5c8878fd86-czxnm      1/1     Running   0          9h
+notification-controller-59696fbb58-s7chl   1/1     Running   0          9h
+source-controller-fc5555fb-qskdz           1/1     Running   0          9h
+
+✗ k logs -n flux-system kustomize-controller-5c8878fd86-czxnm -f --tail 10
+
+✗ k get sa -n flux-system kustomize-controller -o yaml | grep -A5 anno
+
+```
+
+
+лог flux показують що він успішно виконала реконсіляцію та використав
+наші патчі тепер перевіримо анотацію сервісному аккаунтов І переконуємося що вона
+відповідає нашим очікуванням анотація знову на місці це означає що flux
+використовуює сервісний аккаунт контроллера для авторизації в KMS але ж под все
+ще не працює і зараз час закрмітити зашифрований Secret до репозиторию та перевірити
+щоб flux розшифрує його правильно одже, що ми очікуємо наш
+token Додано до маніфесту Secret зашифрована за допомогою ключа та збережено
+в репозитории flux controller повинен розшифрувати Secret
+за допомогою kms ключа доступ до якого забезпечує анатований сервіс аккаунт
+та workload Identity і після чого буде створено нативні Secret кубернетес
+які ми використовуємо для доступу до API телеграму
+перевіримо чи Secret вже в namespace демо так
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+- Зараз перевіримо наявність keyring та ключа kms:
+```sh
+✗ kubectl config set-context --current --namespace=flux-system
+Context "gke_vit-um_us-central1-c_main" modified.
+
+✗ gcloud config set project vit-um                    
+Updated property [core/project].
+
+✗ gcloud kms keys list --location global --keyring sops-flux               
+NAME: projects/vit-um/locations/global/keyRings/sops-flux/cryptoKeys/sops-key-flux
+PURPOSE: ENCRYPT_DECRYPT
+ALGORITHM: GOOGLE_SYMMETRIC_ENCRYPTION
+PROTECTION_LEVEL: SOFTWARE
+LABELS: 
+PRIMARY_ID: 1
+PRIMARY_STATE: ENABLED
+```
+
+6. Для створення secret для токена ми використовуємо [Mozilla Sops](https://github.com/getsops/sops#encrypting-using-gcp-kms) - інструмент для шифрування та дешифрування даних.  
+    - Візьмемо наш TALE_TOKEN 
+    - Згенеруємо з нього Secret маніфест Kubernetes
+    - Зашифруємо за допомогою SOPS та KMS ключів 
+    - Збережемо на github 
+
+- Встановимо sops локально за допомогою wget: 
+    - завантажено з офіційного сайту бінарнік 
+    - надамо йому права на виконання 
+    - перевіримо локально
+
+```sh
+$ wget https://github.com/getsops/sops/releases/download/v3.8.1/sops-v3.8.1.linux.amd64
+$ chmod +x sops-v3.8.1.linux.amd64
+$ mv sops-v3.8.1.linux.amd64 tf/sops
+```
+
+- Призначимо змінній TELE_TOKEN значення яке ми отримали при створенні боту
+```sh
+$ read -s TELE_TOKEN
+# експортуємо його 
+$ export TELE_TOKEN
+```
+- Створимо секрети за допомогою `kubectl create secret` з опцією `dry-run`, що згенерує yaml маніфест. 
+```sh
+$ k -n demo create secret generic kbot --from-literal=token=$TELE_TOKEN --dr
+y-run=client -o yaml
+
+apiVersion: v1
+data:
+  token: NjU1MjQ2NzQ0OTpBQUZHR3k3WnREdjlpRExmdEx5OV85cDF5U0tNSTNkeU00aw==
+kind: Secret
+metadata:
+  creationTimestamp: null
+  name: kbot
+  namespace: demo
+```
+- Збережемо маніфест у файлі з назвою secret.yaml та зашифровано його за допомогою sops.
+Для чого надамо sops наступні параметри:
+    - `-e` це означає що ми хочемо шифрувати encrypted
+    - `-gcp-kms` використовувати ключ gcp для шифрування 
+    - `--encrypted regex` це регулярний вираз, який визначає які саме дані шифрувати (даному
+випадку token)
+    - `secret.yaml` - файл який ми шифруємо. 
+
+Вивід збережемо у файл `secret-enc.yaml` та перевіримо його:
+```sh
+✗ k -n demo create secret generic kbot --from-literal=token=$TELE_TOKEN --dry-run=client -o yaml > secret.yaml
+
+✗ ./sops -e -gcp-kms projects/vit-um/locations/global/keyRings/sops-flux/cryptoKeys/sops-key-flux --encrypted-regex '^(token)$' secret.yaml > secret-enc.yaml
+
+✗ cat secret-enc.yaml
+```
+- Маємо бачити наступний результат:
+    - `data: token:`- зашифровано
+    - `sops: gcp-kms:` передані параметри:
+        - `resource_id:` де знайти ключ
+        - `created_at:` коли створений
+    - `sops: mac:` message authentication code або чек-сума для зашифрованого message.
+
+![message authentication code](.img/sops_mac.png)  
+
+7. Збережемо зашифрований маніфест з secret-ом в репозиторій `flux-gitops`, де Flux автоматично повинен його розшифрувати та створити Secret на Kubernetes.
+```sh
+$ cp secret-enc.yaml ../flux-gitops/clusters/demo
+cd ../flux-gitops && git add . && git commit -m"add secret-enc.yaml" && git push
+
+
+```
+
+
+
+
+Але перед тим в мене для вас невеликій челендж перевіримо
+ще раз анатацію сервісному аккаунта kustomize controller і ми бачимо
+що нотация зникла Як ви гадаєте чому це сталося поставте на паузу та порозмірковуєте
+які варіанти ви можете запропонувати гадаю здогадалися
+що анотацію виставляли імперативного із тераформ а flux синхронизируется
+на інфраструктурний репозиторий в якому відсутня інформація про анотацію сервісного
+аккаунта і я пропоную пофікси це за допомогою двох патчів
+сервіс акаунт патча, sops. створюємо ці файли
+в інфраструктурному репозиторию і заповнимо їх наступними даними Service account
+Patch буде містити Service account name kustomization controller namespace flux систем
+і анотацію яку треба додати до сервіс акаунту на кубернетес кластері
+закомічу змінні та зроблю другий файл sops патч який надасть налаштування
+provider:sops для Flux kustomization це дозволить flux розшифровувати секрети
+якими зашифрованому за допомогою KMS ключа автоматично додам ці два
+файли до kustomization і це означає що flux буде використовувати всі файли для патчінгу
+ресурсів які він розгортає та відслідкувати
+якщо ви не знайомі з kustomize інтернет це kubernetes native configuratin managemet
+включений по замовчуванню kubectl та використовується flux для
+пітчів ресурсів та перевіряємо що змінив відображається на кластері
+лог flux показують що він успішно виконала реконсіляцію та використав
+наші патчі тепер перевіримо анотацію сервісному аккаунтов І переконуємося що вона
+відповідає нашим очікуванням анотація знову на місці це означає що flux
+використовуює сервісний аккаунт контроллера для авторизації в KMS але ж под все
+ще не працює і зараз час закрмітити зашифрований Secret до репозиторию та перевірити
+щоб flux розшифрує його правильно одже, що ми очікуємо наш
+token Додано до маніфесту Secret зашифрована за допомогою ключа та збережено
+в репозитории flux controller повинен розшифрувати Secret
+за допомогою kms ключа доступ до якого забезпечує анатований сервіс аккаунт
+та workload Identity і після чого буде створено нативні Secret кубернетес
+які ми використовуємо для доступу до API телеграму
+перевіримо чи Secret вже в namespace демо так
+супер Secret вже є, це каже про те що flux зміг його розшифрувати
+і також деплоймент вже піднято, перевіримо це прямо в телеграмі
+відійшлемо сигнал hello і отримуємо версію
+application 10 68 79 перевіримо версію image
+деплойменті. k get deploy -o wide
+і 10 6879 Ок все
+працює а на завершення в мене до вас питання де надійніше буде
+зберігати вихідний secrets Ви матимете змогу відповісти на це питання на практичному
+завданні а так не забудьте видалити ресурси які ви створили
+terraform Destroy
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+### Контрольні запитання по розділу
+
+1. Яка основна мета "Червоної Команди" ("Red Team") в DevSecOps?
+
+Основна мета "Червоної Команди" ("Red Team") в DevSecOps - симулювати атаки з реального світу і оцінювати вразливості системи. Червона команда - це група фахівців з безпеки, які працюють над виявленням і усуненням вразливостей у системах і мережах. Вони використовують різні методи, включаючи тестування на проникнення, соціальну інженерію та інші техніки, щоб знайти шляхи входу в систему.
+
+2. Яка практика DevSecOps передбачає використання автоматизованих тестів, щоб гарантувати, що зміни в коді не призведуть до появи вразливостей в системі безпеки?
+
+Continuous security - це практика, яка спрямована на забезпечення безпеки програмного забезпечення на всіх етапах життєвого циклу розробки (SDLC). Вона передбачає використання автоматизованих інструментів та процесів для виявлення та усунення вразливостей безпеки на ранніх етапах SDLC.
+
+Однією з ключових практик continuous security є використання автоматизованих тестів безпеки. Ці тести можуть бути використані для виявлення вразливостей у коді, конфігурації та інших аспектах системи безпеки.
+
+Наприклад, можна використовувати статичний аналіз коду (SAST) для виявлення вразливостей у коді, а динамічний аналіз коду (DAST) для виявлення вразливостей у поведінці коду. Також можна використовувати тестування на проникнення (Pentesting) для виявлення вразливостей у конфігурації та інших аспектах системи безпеки.
+
+Continuous security є важливою частиною будь-якої програми DevSecOps. Вона допомагає організаціям виявляти і усувати вразливості безпеки на ранніх етапах SDLC, коли їх легше і дешевше виправити.
+
+3. Яка практика передбачає внесення невеликих інкрементних змін до програми та постійне тестування і розгортання цих змін?
+
+`Progressive Delivery` - це підхід до розробки програмного забезпечення, який базується на інкрементальному впровадженні малих змін у програмі та постійному тестуванні цих змін перед впровадженням вирішальних вирішень. Цей підхід дозволяє зберігати стабільність програми під час внесення нового функціоналу, а також швидше реагувати на змінені вимоги та виявлені проблеми.
+
+4. Який з наведених нижче інструментів використовується для сканування безпеки контейнерів у DevSecOps?
+
+`Clair` - це інструмент від компанії Aqua Security, який використовується для виявлення вразливостей безпеки в контейнерах. Він може бути використаний для сканування контейнерів на локальних системах, у хмарі та в інших середовищах.
+
+Clair підтримує широкий спектр форматів контейнерів, включаючи Docker, Kubernetes та OpenShift. Він також підтримує різні типи вразливостей безпеки, включаючи вразливості у коді, конфігурації та інфраструктурі.
+
+Clair є популярним інструментом для сканування безпеки контейнерів у DevSecOps. Він може допомогти організаціям забезпечити безпеку своїх контейнерів і запобігти атакам.
+
+5. Яка основна мета Software Composition Analysis (SCA) в DevSecOps pipeline?
+
+Основна мета Software Composition Analysis (SCA) в DevSecOps pipeline - це виявлення та управління залежностями з відкритим кодом та пов'язаними з ними ризиками.
+
+SCA - це процес, який використовується для виявлення та оцінки залежностей програмного забезпечення від відкритого коду. SCA може допомогти організаціям зрозуміти, які відкриті коди використовуються в їхньому програмному забезпеченні, і оцінити ризики, пов'язані з цими залежностями.
+
+SCA є важливим компонентом DevSecOps, оскільки він допомагає організаціям забезпечити безпеку свого програмного забезпечення. SCA може допомогти організаціям запобігти атакам, пов'язаним з відкритим кодом, шляхом виявлення і усунення вразливостей у залежностях з відкритим кодом.
