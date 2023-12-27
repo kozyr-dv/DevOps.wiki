@@ -571,6 +571,12 @@ kbot-helm-6796599d7c-vx4lg   0/1     Error              4 (42s ago)   93s
 [KMS](https://cloud.google.com/kms/docs/key-management-service) - сервіс ключів шифрування який дозволяє шифрувати та дешифрувати дані за допомогою цих ключів. В даному випадку ми використовуємо його для шифрування і дешифрування secrets.
 
 - Створимо [key ring](https://cloud.google.com/kms/docs/resource-hierarchy#key_rings) - це контейнер для ключів.
+```sh
+✗ gcloud kms keyrings list --location global
+NAME: projects/vit-um/locations/global/keyRings/sops-flux
+```
+![keyRings](.img/keyRings.png)  
+
 - Створимо [ключ KMS](https://cloud.google.com/kms/docs/resource-hierarchy#keys) - це симетричний ключ який можна використовувати для шифрування та дешифрування даних 
 
 - Workload Identity в свою чергу, шляхом анотації в маніфесті вже існуючого сервісного акаунту flux під назвою та `kustomize controller` налаштує доступ до KMS. Це дозволить контролеру дешифрувати Secret-и, які ми зашифруємо за допомогою KMS ключа. 
@@ -672,14 +678,14 @@ metadata:
         - sops-patch.yaml
 
 - Створюємо ці файли в інфраструктурному репозиторію `flux-gitops/clusters/flux-system/ `
-- Patch виду ServiceAccount буде містити name: `kustomize-controller`, namespace: `flax-system` та
+- Patch виду ServiceAccount буде містити name: `kustomize-controller`, namespace: `flux-system` та
 анотацію, яку треба додати до сервіс акаунту на Kubernetes-кластері. Отже заповнимо `sa-patch.yaml` наступними даними:
 ```yaml
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: kustomize-controller
-  namespace: flax-system
+  namespace: flux-system
   annotations:
     iam.gke.io/gcp-service-account: kustomize-controller@vit-um.iam.gserviceaccount.com
 ```
@@ -687,10 +693,10 @@ metadata:
 ```sh
 ✗ cd ../flux-gitops/clusters/flux-system 
 
-✗ flux create kustomization flax-system \
-    --namespace=flax-system \
+✗ flux create kustomization flux-system \
+    --namespace=flux-system \
     --path=./clusters \
-    --source=GitRepository/flax-system \
+    --source=GitRepository/flux-system \
     --interval=10m \
     --prune=true \
     --decryption-provider=sops \
@@ -725,41 +731,23 @@ helm-controller-5b48549d95-45flh           1/1     Running   0          9h
 kustomize-controller-5c8878fd86-czxnm      1/1     Running   0          9h
 notification-controller-59696fbb58-s7chl   1/1     Running   0          9h
 source-controller-fc5555fb-qskdz           1/1     Running   0          9h
-
-✗ k logs -n flux-system kustomize-controller-5c8878fd86-czxnm -f --tail 10
-
-✗ k get sa -n flux-system kustomize-controller -o yaml | grep -A5 anno
-
 ```
+- Лог flux показують, що він успішно виконала реконсіляцію та використав наші патчі 
+```sh
+✗ k logs -n flux-system kustomize-controller-5c8878fd86-czxnm -f --tail 10
+{"level":"info","ts":"2023-12-27T20:51:35.810Z","msg":"Reconciliation finished in 1.578240643s, next run in 10m0s","controller":"kustomization","controllerGroup":"kustomize.toolkit.fluxcd.io","controllerKind":"Kustomization","Kustomization":{"name":"flux-system","namespace":"flux-system"},"namespace":"flux-system","name":"flux-system","reconcileID":"c0f7d51b-5ba2-4e4c-8d46-450e95c8343c","revision":"main@sha1:dc74456474966c5bc8d450eb3d7f381965b416bc"}
+```
+- Тепер перевіримо анотацію сервісному акаунту та переконаємося, що анотація на місці. Це означає що flux використовує сервісний акаунт контролера для авторизації в KMS
 
-
-лог flux показують що він успішно виконала реконсіляцію та використав
-наші патчі тепер перевіримо анотацію сервісному аккаунтов І переконуємося що вона
-відповідає нашим очікуванням анотація знову на місці це означає що flux
-використовуює сервісний аккаунт контроллера для авторизації в KMS але ж под все
-ще не працює і зараз час закрмітити зашифрований Secret до репозиторию та перевірити
-щоб flux розшифрує його правильно одже, що ми очікуємо наш
-token Додано до маніфесту Secret зашифрована за допомогою ключа та збережено
-в репозитории flux controller повинен розшифрувати Secret
-за допомогою kms ключа доступ до якого забезпечує анатований сервіс аккаунт
-та workload Identity і після чого буде створено нативні Secret кубернетес
-які ми використовуємо для доступу до API телеграму
-перевіримо чи Secret вже в namespace демо так
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+```sh
+✗ k get sa -n flux-system kustomize-controller -o yaml | grep -A5 anno
+ annotations:
+    iam.gke.io/gcp-service-account: kustomize-controller@vit-um.iam.gserviceaccount.com
+  creationTimestamp: "2023-12-27T19:15:17Z"
+  labels:
+    app.kubernetes.io/component: kustomize-controller
+    app.kubernetes.io/instance: flux-system
+```
 
 - Зараз перевіримо наявність keyring та ключа kms:
 ```sh
@@ -845,55 +833,60 @@ metadata:
 ```sh
 $ cp secret-enc.yaml ../flux-gitops/clusters/demo
 cd ../flux-gitops && git add . && git commit -m"add secret-enc.yaml" && git push
+```
+- Ми очікуємо що наш token додано до маніфесту Secret зашифровано за допомогою ключа та збережено
+в репозиторії 
+- flux controller повинен розшифрувати Secret за допомогою kms ключа, доступ до якого забезпечує анотований сервіс акаунт та workload Identity 
+- Після чого буде створено нативні Secret kubernetes, які ми використовуємо для доступу до API телеграму
 
+8. Перевіримо чи Secret вже в namespace демо та побачимо, що Secret вже є, це каже про те що flux зміг його розшифрувати:
+```sh
+$ k get secrets -n demo         
+NAME                         TYPE                 DATA   AGE
+kbot                         Opaque               1      62m
+sh.helm.release.v1.kbot.v1   helm.sh/release.v1   1      62m
+```
+- А от деплоймент відсутній:
+```sh
+k get deploy -n demo
+NAME        READY   UP-TO-DATE   AVAILABLE   AGE
+kbot-helm   0/1     1            0           66m
+```
+
+```sh
+$ k get secrets -n demo kbot -o yaml
+apiVersion: v1
+data:
+  token: dG9rZW4=
+kind: Secret
+metadata:
+  annotations:
+    meta.helm.sh/release-name: kbot
+    meta.helm.sh/release-namespace: demo
+  creationTimestamp: "2023-12-27T20:26:36Z"
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    helm.toolkit.fluxcd.io/name: kbot
+    helm.toolkit.fluxcd.io/namespace: demo
+  name: kbot
+  namespace: demo
+  resourceVersion: "40587"
+  uid: 2b5fe453-2fdb-4bf9-9fac-a7b0ba8610c0
+type: Opaque
 
 ```
 
+- Перевіримо роботу застосунку прямо в телеграмі. Напишемо сигнал hello і отримуємо версію.
+- Перевіримо версію image в деплойменті. 
+```sh
+k get deploy -o wide
+NAME                      READY   UP-TO-DATE   AVAILABLE   AGE    CONTAINERS   IMAGES                                          SELECTOR
+helm-controller           1/1     1            1           147m   manager      ghcr.io/fluxcd/helm-controller:v0.37.1          app=helm-controller
+kustomize-controller      1/1     1            1           147m   manager      ghcr.io/fluxcd/kustomize-controller:v1.2.1      app=kustomize-controller
+notification-controller   1/1     1            1           147m   manager      ghcr.io/fluxcd/notification-controller:v1.2.3   app=notification-controller
+source-controller         1/1     1            1           147m   manager      ghcr.io/fluxcd/source-controller:v1.2.3         app=source-controller
 
-
-
-Але перед тим в мене для вас невеликій челендж перевіримо
-ще раз анатацію сервісному аккаунта kustomize controller і ми бачимо
-що нотация зникла Як ви гадаєте чому це сталося поставте на паузу та порозмірковуєте
-які варіанти ви можете запропонувати гадаю здогадалися
-що анотацію виставляли імперативного із тераформ а flux синхронизируется
-на інфраструктурний репозиторий в якому відсутня інформація про анотацію сервісного
-аккаунта і я пропоную пофікси це за допомогою двох патчів
-сервіс акаунт патча, sops. створюємо ці файли
-в інфраструктурному репозиторию і заповнимо їх наступними даними Service account
-Patch буде містити Service account name kustomization controller namespace flux систем
-і анотацію яку треба додати до сервіс акаунту на кубернетес кластері
-закомічу змінні та зроблю другий файл sops патч який надасть налаштування
-provider:sops для Flux kustomization це дозволить flux розшифровувати секрети
-якими зашифрованому за допомогою KMS ключа автоматично додам ці два
-файли до kustomization і це означає що flux буде використовувати всі файли для патчінгу
-ресурсів які він розгортає та відслідкувати
-якщо ви не знайомі з kustomize інтернет це kubernetes native configuratin managemet
-включений по замовчуванню kubectl та використовується flux для
-пітчів ресурсів та перевіряємо що змінив відображається на кластері
-лог flux показують що він успішно виконала реконсіляцію та використав
-наші патчі тепер перевіримо анотацію сервісному аккаунтов І переконуємося що вона
-відповідає нашим очікуванням анотація знову на місці це означає що flux
-використовуює сервісний аккаунт контроллера для авторизації в KMS але ж под все
-ще не працює і зараз час закрмітити зашифрований Secret до репозиторию та перевірити
-щоб flux розшифрує його правильно одже, що ми очікуємо наш
-token Додано до маніфесту Secret зашифрована за допомогою ключа та збережено
-в репозитории flux controller повинен розшифрувати Secret
-за допомогою kms ключа доступ до якого забезпечує анатований сервіс аккаунт
-та workload Identity і після чого буде створено нативні Secret кубернетес
-які ми використовуємо для доступу до API телеграму
-перевіримо чи Secret вже в namespace демо так
-супер Secret вже є, це каже про те що flux зміг його розшифрувати
-і також деплоймент вже піднято, перевіримо це прямо в телеграмі
-відійшлемо сигнал hello і отримуємо версію
-application 10 68 79 перевіримо версію image
-деплойменті. k get deploy -o wide
-і 10 6879 Ок все
-працює а на завершення в мене до вас питання де надійніше буде
-зберігати вихідний secrets Ви матимете змогу відповісти на це питання на практичному
-завданні а так не забудьте видалити ресурси які ви створили
-terraform Destroy
-
+```
 
 
 
