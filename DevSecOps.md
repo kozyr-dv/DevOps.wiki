@@ -527,6 +527,11 @@ flux-system       Active   61m
 ```sh
 ✗ curl -s https://fluxcd.io/install.sh | bash
 ✗ flux get all
+NAME                            REVISION                SUSPENDED       READY   MESSAGE                                           
+gitrepository/flux-system       main@sha1:d649554a      False           True    stored artifact for revision 'main@sha1:d649554a'
+
+NAME                            REVISION                SUSPENDED       READY   MESSAGE                              
+kustomization/flux-system       main@sha1:d649554a      False           True    Applied revision: main@sha1:d649554a
 ```
 - Створимо два СRD ресурси системи flux для розгортання наших додатків це файли Git репозиторію `kbot-gr.yaml` та helm Release `kbot-hr.yaml`. Flux автоматично розгорне наше додатки як тільки ці файли з'являться у репозиторії, а репозиторієм для додатків буде kbot. 
 ```sh
@@ -551,11 +556,14 @@ kbot-gr.yaml  kbot-hr.yaml  ns.yaml
 ✗ git push
 # в namespace demo повинні з'явитися поди застосунку kbot
 ✗ k get po -n demo -w
-NAME                         READY   STATUS             RESTARTS      AGE
-kbot-helm-6796599d7c-vx4lg   0/1     CrashLoopBackOff   3 (33s ago)   84s
-kbot-helm-6796599d7c-vx4lg   0/1     Error              4 (42s ago)   93s
+NAME                   READY   STATUS    RESTARTS   AGE
+kbot-66dc58657-tmlpn   0/1     Pending   0          0s
+kbot-66dc58657-tmlpn   0/1     ContainerCreating   0          0s
+kbot-66dc58657-tmlpn   0/1     CreateContainerConfigError   0          3s
+
 # перевіримо через describe та маємо побачити: "Secret kbot not found"
-✗ k describe po -n demo kbot-helm-6796599d7c-vx4lg
+✗ k describe po -n demo kbot-66dc58657-tmlpn | grep Warn
+  Warning  Failed     9s (x8 over 89s)  kubelet            Error: secret "kbot" not found
 ```
 
 3. Створення Secret с токеном для доступу до api через [Workload Identity](https://cloud.google.com/kubernetes-engine/docs/concepts/workload-identity) та sealed secrets
@@ -792,12 +800,11 @@ $ export TELE_TOKEN
 ```
 - Створимо секрети за допомогою `kubectl create secret` з опцією `dry-run`, що згенерує yaml маніфест. 
 ```sh
-$ k -n demo create secret generic kbot --from-literal=token=$TELE_TOKEN --dr
-y-run=client -o yaml
+$ k -n demo create secret generic kbot --from-literal=token=$TELE_TOKEN --dry-run=client -o yaml
 
 apiVersion: v1
 data:
-  token: NjU1MjQ2NzQ0OTpBQUZHR3k3WnREdjlpRExmdEx5OV85cDF5U0tNSTNkeU00aw==
+  token: NjU1MjQ2NzQ0OTpBQUZHR3k3WnREdjlpRExmdEx5OV85cDF5U0tN2TNkeU00aw==
 kind: Secret
 metadata:
   creationTimestamp: null
@@ -846,14 +853,18 @@ NAME                         TYPE                 DATA   AGE
 kbot                         Opaque               1      62m
 sh.helm.release.v1.kbot.v1   helm.sh/release.v1   1      62m
 ```
-- А от деплоймент відсутній:
+- Розгортання застосунку теж на місці: 
 ```sh
-k get deploy -n demo
-NAME        READY   UP-TO-DATE   AVAILABLE   AGE
-kbot-helm   0/1     1            0           66m
+$ k get deploy -n demo
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE
+kbot   0/1     1            0           30m
 ```
-
+- З секретом може бути наступна проблема:
 ```sh
+k get secrets -n demo kbot -o yaml
+Error from server (NotFound): secrets "kbot" not found
+
+# Ось так виглядає видача без помилок:
 $ k get secrets -n demo kbot -o yaml
 apiVersion: v1
 data:
@@ -873,7 +884,6 @@ metadata:
   resourceVersion: "40587"
   uid: 2b5fe453-2fdb-4bf9-9fac-a7b0ba8610c0
 type: Opaque
-
 ```
 
 - Перевіримо роботу застосунку прямо в телеграмі. Напишемо сигнал hello і отримуємо версію.
@@ -888,15 +898,58 @@ source-controller         1/1     1            1           147m   manager      g
 
 ```
 
-
-
-
-
-
-
-
-
-
+### Помилки tf destroy 
+```sh
+module.gke_cluster.google_container_node_pool.this: Destruction complete after 4m15s
+╷
+│ Error: Could not delete Flux
+│ 
+│ could not clone git repository: unable to clone: repository not found: git repository: 'https://github.com/vit-um/flux-gitops.git'
+╵
+╷
+│ Error: local-exec provisioner error
+│ 
+│   with module.gke-workload-identity.module.annotate-sa.module.gcloud_kubectl.null_resource.run_destroy_command[0],
+│   on .terraform/modules/gke-workload-identity.annotate-sa/main.tf line 258, in resource "null_resource" "run_destroy_command":
+│  258:   provisioner "local-exec" {
+│ 
+│ Error running command 'PATH=/google-cloud-sdk/bin:$PATH
+│ .terraform/modules/gke-workload-identity.annotate-sa/modules/kubectl-wrapper/scripts/kubectl_wrapper.sh main us-central1-c vit-um false false kubectl annotate sa -n flux-system kustomize-controller iam.gke.io/gcp-service-account-
+│ ': exit status 1. Output: + '[' 12 -lt 5 ']'
+│ + CLUSTER_NAME=main
+│ + LOCATION=us-central1-c
+│ + PROJECT_ID=vit-um
+│ + INTERNAL=false
+│ + USE_EXISTING_CONTEXT=false
+│ + ENABLE_IMPERSONATE_SERVICE_ACCOUNT=kubectl
+│ + IMPERSONATE_SERVICE_ACCOUNT=annotate
+│ + shift 5
+│ + false
+│ + RANDOM_ID=26354_13704
+│ + export TMPDIR=/tmp/kubectl_wrapper_26354_13704
+│ + TMPDIR=/tmp/kubectl_wrapper_26354_13704
+│ + trap cleanup EXIT
+│ + mkdir /tmp/kubectl_wrapper_26354_13704
+│ + export KUBECONFIG=/tmp/kubectl_wrapper_26354_13704/config
+│ + KUBECONFIG=/tmp/kubectl_wrapper_26354_13704/config
+│ ++ grep -o -
+│ ++ wc -l
+│ + LOCATION_TYPE=2
+│ + CMD='gcloud container clusters get-credentials main --project vit-um'
+│ + [[ kubectl == true ]]
+│ + [[ 2 -eq 2 ]]
+│ + CMD+=' --zone us-central1-c'
+│ + false
+│ + gcloud container clusters get-credentials main --project vit-um --zone us-central1-c
+│ Fetching cluster endpoint and auth data.
+│ WARNING: cluster main is not RUNNING. The kubernetes API may or may not be available. Check the cluster status for more information.
+│ kubeconfig entry generated for main.
+│ + kubectl annotate sa -n flux-system kustomize-controller iam.gke.io/gcp-service-account-
+│ Error from server (NotFound): serviceaccounts "kustomize-controller" not found
+│ + cleanup
+│ + rm -rf /tmp/kubectl_wrapper_26354_13704
+│ 
+```
 
 
 
