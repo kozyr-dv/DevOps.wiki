@@ -898,57 +898,28 @@ source-controller         1/1     1            1           147m   manager      g
 
 ```
 
-### Помилки tf destroy 
+9. Видаляємо IC. Помилки tf destroy 
 ```sh
+
 module.gke_cluster.google_container_node_pool.this: Destruction complete after 4m15s
 ╷
 │ Error: Could not delete Flux
 │ 
 │ could not clone git repository: unable to clone: repository not found: git repository: 'https://github.com/vit-um/flux-gitops.git'
 ╵
-╷
-│ Error: local-exec provisioner error
-│ 
-│   with module.gke-workload-identity.module.annotate-sa.module.gcloud_kubectl.null_resource.run_destroy_command[0],
-│   on .terraform/modules/gke-workload-identity.annotate-sa/main.tf line 258, in resource "null_resource" "run_destroy_command":
-│  258:   provisioner "local-exec" {
-│ 
-│ Error running command 'PATH=/google-cloud-sdk/bin:$PATH
-│ .terraform/modules/gke-workload-identity.annotate-sa/modules/kubectl-wrapper/scripts/kubectl_wrapper.sh main us-central1-c vit-um false false kubectl annotate sa -n flux-system kustomize-controller iam.gke.io/gcp-service-account-
-│ ': exit status 1. Output: + '[' 12 -lt 5 ']'
-│ + CLUSTER_NAME=main
-│ + LOCATION=us-central1-c
-│ + PROJECT_ID=vit-um
-│ + INTERNAL=false
-│ + USE_EXISTING_CONTEXT=false
-│ + ENABLE_IMPERSONATE_SERVICE_ACCOUNT=kubectl
-│ + IMPERSONATE_SERVICE_ACCOUNT=annotate
-│ + shift 5
-│ + false
-│ + RANDOM_ID=26354_13704
-│ + export TMPDIR=/tmp/kubectl_wrapper_26354_13704
-│ + TMPDIR=/tmp/kubectl_wrapper_26354_13704
-│ + trap cleanup EXIT
-│ + mkdir /tmp/kubectl_wrapper_26354_13704
-│ + export KUBECONFIG=/tmp/kubectl_wrapper_26354_13704/config
-│ + KUBECONFIG=/tmp/kubectl_wrapper_26354_13704/config
-│ ++ grep -o -
-│ ++ wc -l
-│ + LOCATION_TYPE=2
-│ + CMD='gcloud container clusters get-credentials main --project vit-um'
-│ + [[ kubectl == true ]]
-│ + [[ 2 -eq 2 ]]
-│ + CMD+=' --zone us-central1-c'
-│ + false
-│ + gcloud container clusters get-credentials main --project vit-um --zone us-central1-c
-│ Fetching cluster endpoint and auth data.
-│ WARNING: cluster main is not RUNNING. The kubernetes API may or may not be available. Check the cluster status for more information.
-│ kubeconfig entry generated for main.
-│ + kubectl annotate sa -n flux-system kustomize-controller iam.gke.io/gcp-service-account-
-│ Error from server (NotFound): serviceaccounts "kustomize-controller" not found
-│ + cleanup
-│ + rm -rf /tmp/kubectl_wrapper_26354_13704
-│ 
+✗ tf state list
+module.flux_bootstrap.flux_bootstrap_git.this
+module.gke_cluster.data.google_client_config.current
+module.gke_cluster.data.google_container_cluster.main
+module.gke_cluster.google_container_cluster.this
+
+✗ tf state rm module.flux_bootstrap.flux_bootstrap_git.this
+Removed module.flux_bootstrap.flux_bootstrap_git.this
+Successfully removed 1 resource instance(s).
+Releasing state lock. This may take a few moments...
+
+✗ tf destroy
+Destroy complete! Resources: 1 destroyed.
 ```
 
 
