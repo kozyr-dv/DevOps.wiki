@@ -455,7 +455,7 @@ $ tf init
 $ tf validate
 Success! The configuration is valid.
 $ tf plan -var-file=terraform.tfvars
-$ tf apply
+$ tf apply -auto-approve
 Apply complete! Resources: 6 added, 0 changed, 0 destroyed.
 ```
 - Після розгортання IC перевіримо ресурси що створив тераформ:
@@ -532,6 +532,10 @@ gitrepository/flux-system       main@sha1:d649554a      False           True    
 
 NAME                            REVISION                SUSPENDED       READY   MESSAGE                              
 kustomization/flux-system       main@sha1:d649554a      False           True    Applied revision: main@sha1:d649554a
+
+# Для спостереження за логами розгортання ресурсів 
+✗ flux logs -f
+
 ```
 - Створимо два СRD ресурси системи flux для розгортання наших додатків це файли Git репозиторію `kbot-gr.yaml` та helm Release `kbot-hr.yaml`. Flux автоматично розгорне наше додатки як тільки ці файли з'являться у репозиторії, а репозиторієм для додатків буде kbot. 
 ```sh
@@ -570,6 +574,10 @@ kbot-66dc58657-tmlpn   0/1     CreateContainerConfigError   0          3s
 
 Варіанти створення секретів для додатків:
 - мануальна - це не надійно та незручно 
+```sh
+$ k apply -f secret.yaml 
+$ k get secrets -n demo
+```
 - використовуючи систему [Vault](https://www.hashicorp.com/products/vault) - це можливо але це додаткова система яка потребує підтримки та налаштування
 - за допомогою нативного механізму Kubernetes та Flux: workload Identity та sealed secrets. 
 
@@ -612,7 +620,7 @@ F <--> Flux
 ```
 4. Додамо до коду terraform два модулі [gke-workload-identity](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine/blob/master/modules/workload-identity/main.tf) і kms. 
 
-- [Параметрами першого модуля](https://registry.terraform.io/modules/terraform-google-modules/kubernetes-engine/google/latest/submodules/workload-identity) буде використовувати:
+- [Параметрами першого модуля](https://registry.terraform.io/modules/terraform-google-modules/kubernetes-engine/google/latest/submodules/workload-identity) будемо використовувати:
     - існуючій kubernetes сервіс акаунт з ім'ям `kustomize controller`,  
     - в неймспейсі `flux-system` на існуючому кластері,  
     - дозволимо анотацію,  
@@ -652,7 +660,7 @@ module "kms" {
 ```sh
 ✗ tf init 
 Terraform has been successfully initialized!
-✗ tf apply
+✗ tf apply -auto-approve
 Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
 ✗ tf state list
 ```
@@ -921,7 +929,6 @@ Releasing state lock. This may take a few moments...
 ✗ tf destroy
 Destroy complete! Resources: 1 destroyed.
 ```
-
 
 
 ### Контрольні запитання по розділу
