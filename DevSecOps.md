@@ -694,8 +694,7 @@ metadata:
         - sops-patch.yaml
 
 - Створюємо ці файли в інфраструктурному репозиторію `flux-gitops/clusters/flux-system/ `
-- Patch виду ServiceAccount буде містити name: `kustomize-controller`, namespace: `flux-system` та
-анотацію, яку треба додати до сервіс акаунту на Kubernetes-кластері. Отже заповнимо `sa-patch.yaml` наступними даними:
+- Patch виду ServiceAccount буде містити name: `kustomize-controller`, namespace: `flux-system` та анотацію, яку треба додати до сервіс акаунту на Kubernetes-кластері. Отже заповнимо `sa-patch.yaml` наступними даними:
 ```yaml
 apiVersion: v1
 kind: ServiceAccount
@@ -784,7 +783,7 @@ PRIMARY_STATE: ENABLED
 ```
 
 6. Для створення secret для токена ми використовуємо [Mozilla Sops](https://github.com/getsops/sops#encrypting-using-gcp-kms) - інструмент для шифрування та дешифрування даних.  
-    - Візьмемо наш TALE_TOKEN 
+    - Візьмемо наш TELE_TOKEN 
     - Згенеруємо з нього Secret маніфест Kubernetes
     - Зашифруємо за допомогою SOPS та KMS ключів 
     - Збережемо на github 
