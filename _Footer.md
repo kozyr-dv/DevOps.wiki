@@ -9,4 +9,6 @@
 [Start learning Kubernetes today](https://kubebyexample.com/)  
 [Gopher Academy Blog - Using Go Templates](https://blog.gopheracademy.com/advent-2017/using-go-templates/)  
 [Continuous Delivery with Jenkins in Kubernetes Engine](https://www.cloudskillsboost.google/focuses/1104?parent=catalog)  
-[Terraform Best Practices](https://www.terraform-best-practices.com/v/uk/)  
+[Terraform Best Practices](https://www.terraform-best-practices.com/v/uk/)   
+[DevOps-Roadmap](https://github.com/milanm/DevOps-Roadmap)  
+[Building Secure and Reliable Systems](https://google.github.io/building-secure-and-reliable-systems/raw/toc.html)  
